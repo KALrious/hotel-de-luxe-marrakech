@@ -1,3 +1,6 @@
+import JsonLd from "@/components/JsonLd";
+import { withSocial } from "@/lib/seo";
+import { spaSchema, breadcrumbSchema } from "@/lib/schema";
 import { getSpaBySlug, getSpas } from "@/lib/markdown";
 import { notFound } from "next/navigation";
 import HeroDetail from "@/components/HeroDetail";
@@ -11,13 +14,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   if (!spa) return {};
 
-  return {
+  return withSocial({
     title: `${spa.name} | Spa & Bien-être Marrakech`,
     description: spa.description,
     alternates: {
       canonical: `/spas/${slug}`,
     },
-  };
+  }, { image: spa.image });
 }
 
 export async function generateStaticParams() {
@@ -34,6 +37,16 @@ export default async function SpaDetailPage({ params }: { params: Promise<{ slug
     .map((s) => ({ href: `/spas/${s.slug}`, title: s.name, meta: s.hotel, image: s.image }));
 
   return (
+    <>
+    <JsonLd
+      data={[
+        spaSchema(spa),
+        breadcrumbSchema([
+          { name: "Spas", path: "/spas" },
+          { name: spa.name, path: `/spas/${slug}` },
+        ]),
+      ]}
+    />
     <DetailLayout
       hero={
         <HeroDetail
@@ -59,5 +72,6 @@ export default async function SpaDetailPage({ params }: { params: Promise<{ slug
       }
       suggestions={{ title: "Autres spas", items: others, all: { label: "Tous les spas", href: "/spas" } }}
     />
+    </>
   );
 }

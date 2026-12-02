@@ -9,16 +9,16 @@ import SplitText from "@/components/SplitText";
 import IndexList, { type IndexItem } from "@/components/IndexList";
 import { Icon } from "@/components/Icon";
 import { getHotels, getFtours, getRestaurants, getSpas } from "@/lib/markdown";
-import { getRelAttributes } from "@/lib/seo";
+import { getRelAttributes, withSocial } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Hôtel de Luxe Marrakech | Le Guide d'Exception & Réservation",
   description:
     "Découvrez les plus beaux hôtels et palais de Marrakech. Guide exclusif, réservations en direct et sélection raffinée par le Palais Ronsard.",
   alternates: {
     canonical: "/",
   },
-};
+});
 
 const shell = "mx-auto max-w-[1440px] px-5 md:px-10";
 

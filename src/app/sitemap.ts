@@ -5,7 +5,14 @@ import {
   getSpas,
   getFtours,
   getContentItems,
+  type ContentItem,
 } from "@/lib/markdown";
+
+// Only real dates: a lastmod that changes on every build teaches Google to ignore it.
+function contentDate(item: ContentItem) {
+  const date = item.updated ?? item.date;
+  return date ? { lastModified: new Date(date) } : {};
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://www.hotel-de-luxe-marrakech.com";
@@ -29,7 +36,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/ftour",
   ].map((route) => ({
     url: `${baseUrl}${route}`,
-    lastModified: new Date(),
     changeFrequency: "monthly" as const,
     priority: route === "" ? 1 : 0.8,
   }));
@@ -37,50 +43,46 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Dynamic routes
   const hotels = getHotels().map((hotel) => ({
     url: `${baseUrl}/hotels/${hotel.slug}`,
-    lastModified: new Date(),
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));
 
   const restaurants = getRestaurants().map((restaurant) => ({
     url: `${baseUrl}/gastronomie/${restaurant.slug}`,
-    lastModified: new Date(),
     changeFrequency: "monthly" as const,
     priority: 0.6,
   }));
 
   const spas = getSpas().map((spa) => ({
     url: `${baseUrl}/spas/${spa.slug}`,
-    lastModified: new Date(),
     changeFrequency: "monthly" as const,
     priority: 0.6,
   }));
 
   const ftours = getFtours().map((ftour) => ({
     url: `${baseUrl}/ftour/${ftour.slug}`,
-    lastModified: new Date(),
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));
 
   const articles = getContentItems("articles").map((item) => ({
     url: `${baseUrl}/articles/${item.slug}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly" as const,
+    ...contentDate(item),
+    changeFrequency: "monthly" as const,
     priority: 0.5,
   }));
 
   const guides = getContentItems("guides").map((item) => ({
     url: `${baseUrl}/guides/${item.slug}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly" as const,
+    ...contentDate(item),
+    changeFrequency: "monthly" as const,
     priority: 0.5,
   }));
 
   const interviews = getContentItems("interviews").map((item) => ({
     url: `${baseUrl}/interviews/${item.slug}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly" as const,
+    ...contentDate(item),
+    changeFrequency: "monthly" as const,
     priority: 0.5,
   }));
 

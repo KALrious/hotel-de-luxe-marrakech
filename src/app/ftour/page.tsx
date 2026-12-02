@@ -6,15 +6,16 @@ import { getFtours } from "@/lib/markdown";
 import Link from "next/link";
 import Image from "next/image";
 import { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Ftour Ramadan 2026 - Tables d'Exception à Marrakech",
   description:
     "Découvrez les meilleures offres de ftour pour le Ramadan 2026 dans les palaces de Marrakech. Une célébration gastronomique du mois sacré.",
   alternates: {
     canonical: "/ftour",
   },
-};
+});
 
 export default function FtourPage() {
   const ftours = [...getFtours()].sort((a, b) => Number(!!b.featured) - Number(!!a.featured));

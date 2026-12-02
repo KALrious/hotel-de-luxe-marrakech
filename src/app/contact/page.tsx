@@ -4,15 +4,16 @@ import PageHeader from "@/components/PageHeader";
 import ContactForm from "@/components/ContactForm";
 import { Icon } from "@/components/Icon";
 import { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Contactez-nous | Palais Ronsard & Guide Marrakech",
   description:
     "Une question ? Un projet de partenariat ? Contactez l'équipe du guide Hôtel de Luxe Marrakech et du Palais Ronsard.",
   alternates: {
     canonical: "/contact",
   },
-};
+});
 
 const details = [
   { icon: "letter" as const, label: "Email", value: "conciergerie@palais-riads.ma", href: "mailto:conciergerie@palais-riads.ma" },

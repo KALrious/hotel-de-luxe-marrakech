@@ -13,6 +13,13 @@
       "skillPath": "SKILL.md",
       "source": "h3nryprod01/design-taste",
       "sourceType": "github"
+    },
+    "seo": {
+      "commit": "dc983307b2128cc4dfb785a90cf8e03b4987d269",
+      "computedHash": "97fb5ce5841ff6d8098072d5badb8be1ee94b7acb3a6a00ef916ec1913743c4d",
+      "skillPath": "configs/skills/seo/SKILL.md",
+      "source": "shenxingy/Clade",
+      "sourceType": "github"
     }
   },
   "version": 2

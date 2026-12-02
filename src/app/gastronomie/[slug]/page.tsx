@@ -1,3 +1,6 @@
+import JsonLd from "@/components/JsonLd";
+import { withSocial } from "@/lib/seo";
+import { restaurantSchema, breadcrumbSchema } from "@/lib/schema";
 import { getRestaurantBySlug, getRestaurants } from "@/lib/markdown";
 import { notFound } from "next/navigation";
 import HeroDetail from "@/components/HeroDetail";
@@ -11,13 +14,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   if (!rest) return {};
 
-  return {
+  return withSocial({
     title: `${rest.name} | Gastronomie Marrakech`,
     description: rest.description,
     alternates: {
       canonical: `/gastronomie/${slug}`,
     },
-  };
+  }, { image: rest.image });
 }
 
 export async function generateStaticParams() {
@@ -35,6 +38,16 @@ export default async function RestaurantDetailPage({ params }: { params: Promise
     .map((r) => ({ href: `/gastronomie/${r.slug}`, title: r.name, meta: r.hotel, image: r.image }));
 
   return (
+    <>
+    <JsonLd
+      data={[
+        restaurantSchema(rest),
+        breadcrumbSchema([
+          { name: "Gastronomie", path: "/gastronomie" },
+          { name: rest.name, path: `/gastronomie/${slug}` },
+        ]),
+      ]}
+    />
     <DetailLayout
       hero={
         <HeroDetail
@@ -61,5 +74,6 @@ export default async function RestaurantDetailPage({ params }: { params: Promise
       }
       suggestions={{ title: "D'autres tables", items: others, all: { label: "Toutes les tables", href: "/gastronomie" } }}
     />
+    </>
   );
 }

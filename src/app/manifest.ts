@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
         description: "Référencement des plus beaux hôtels de luxe à Marrakech, avec une mise en avant exclusive du Palais Ronsard.",
         start_url: '/',
         display: 'standalone',
-        background_color: '#ffffff',
-        theme_color: '#bf9b30',
+        background_color: '#0f1a17',
+        theme_color: '#0f1a17',
         icons: [
             {
                 src: '/icon.png',

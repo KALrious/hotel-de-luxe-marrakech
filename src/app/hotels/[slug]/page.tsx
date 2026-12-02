@@ -1,3 +1,6 @@
+import JsonLd from "@/components/JsonLd";
+import { withSocial } from "@/lib/seo";
+import { hotelSchema, breadcrumbSchema } from "@/lib/schema";
 import { getHotelBySlug, getHotels } from "@/lib/markdown";
 import { notFound } from "next/navigation";
 import HeroDetail from "@/components/HeroDetail";
@@ -11,13 +14,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   if (!hotel) return {};
 
-  return {
+  return withSocial({
     title: `${hotel.title} | Hôtel de Luxe Marrakech`,
     description: hotel.description,
     alternates: {
       canonical: `/hotels/${slug}`,
     },
-  };
+  }, { image: hotel.image });
 }
 
 export async function generateStaticParams() {
@@ -35,6 +38,16 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
     .map((h) => ({ href: `/hotels/${h.slug}`, title: h.title, meta: h.location, image: h.image }));
 
   return (
+    <>
+    <JsonLd
+      data={[
+        hotelSchema(hotel),
+        breadcrumbSchema([
+          { name: "Hôtels", path: "/hotels" },
+          { name: hotel.title, path: `/hotels/${slug}` },
+        ]),
+      ]}
+    />
     <DetailLayout
       hero={
         <HeroDetail
@@ -57,5 +70,6 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
       }
       suggestions={{ title: "D'autres adresses", items: others, all: { label: "Toute la collection", href: "/hotels" } }}
     />
+    </>
   );
 }

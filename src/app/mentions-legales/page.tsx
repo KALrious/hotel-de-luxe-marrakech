@@ -1,14 +1,15 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Metadata } from 'next';
+import { withSocial } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
     title: "Mentions Légales | Hôtel de Luxe Marrakech",
     description: "Informations légales concernant l’éditeur du site et les conditions d’utilisation du guide Hôtel de Luxe Marrakech.",
     alternates: {
         canonical: '/mentions-legales',
     },
-};
+});
 
 export default function MentionsLegalesPage() {
     return (

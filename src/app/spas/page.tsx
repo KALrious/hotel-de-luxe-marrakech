@@ -7,15 +7,16 @@ import { getSpas } from "@/lib/markdown";
 import Link from "next/link";
 import Image from "next/image";
 import { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Bien-être & Spas de Luxe à Marrakech | Sanctuaires de Sérénité",
   description:
     "Les meilleurs spas et hammams de luxe à Marrakech pour une expérience de détente absolue et de soins orientaux raffinés.",
   alternates: {
     canonical: "/spas",
   },
-};
+});
 
 export default function SpasPage() {
   const spas = getSpas();

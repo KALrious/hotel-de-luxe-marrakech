@@ -203,6 +203,7 @@ export interface ContentItem {
     title: string;
     description: string;
     date?: string;
+    updated?: string;
     image?: string;
     content: string;
 }

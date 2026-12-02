@@ -8,6 +8,8 @@ interface HeroDetailProps {
   title: string;
   subtitle?: string;
   image: string;
+  /** Alt text for the hero photo; defaults to the title, location and subtitle. */
+  imageAlt?: string;
   stars?: number;
   location?: string;
   category?: string;
@@ -15,13 +17,17 @@ interface HeroDetailProps {
 }
 
 /** Detail page opener: full-bleed photograph, title set low on the frame. */
-export default function HeroDetail({ title, subtitle, image, stars, location, category, parent }: HeroDetailProps) {
+export default function HeroDetail({ title, subtitle, image, imageAlt, stars, location, category, parent }: HeroDetailProps) {
   return (
     <section data-hero className="relative flex min-h-[88svh] items-end overflow-hidden">
       <div data-hero-media className="absolute inset-0 bg-ink-2">
         <div data-hero-parallax className="absolute inset-[-6%_0]">
           {image && (
-            <Image src={image} alt="" fill priority sizes="100vw" className="object-cover" />
+            <Image
+              src={image}
+              alt={imageAlt ?? [title, subtitle, location ?? "Marrakech"].filter(Boolean).join(", ")}
+              fill
+              priority sizes="100vw" className="object-cover" />
           )}
         </div>
         <div className="absolute inset-0 bg-[linear-gradient(to_top,oklch(0.165_0.018_168)_0%,oklch(0.165_0.018_168/0.55)_38%,oklch(0.165_0.018_168/0.1)_70%,oklch(0.165_0.018_168/0.45)_100%)]" />

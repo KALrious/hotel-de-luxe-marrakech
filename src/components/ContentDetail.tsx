@@ -9,6 +9,9 @@ import Footer from "@/components/Footer";
 import SplitText from "@/components/SplitText";
 import MarkdownContent from "@/components/MarkdownContent";
 import { Icon } from "@/components/Icon";
+import JsonLd from "@/components/JsonLd";
+import { articleSchema, breadcrumbSchema } from "@/lib/schema";
+import type { ContentItem } from "@/lib/markdown";
 
 interface ContentDetailProps {
   slug: string;
@@ -31,8 +34,20 @@ export default async function ContentDetail({ slug, type }: ContentDetailProps) 
       ? new Date(data.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })
       : data.date;
 
+  const item = { ...data, slug, content } as ContentItem;
+  const pagePath = `/${type}/${slug}`;
+
   return (
     <>
+      <JsonLd
+        data={[
+          articleSchema(item, pagePath),
+          breadcrumbSchema([
+            { name: sectionLabel[type], path: `/${type}` },
+            { name: data.title, path: pagePath },
+          ]),
+        ]}
+      />
       <Navbar />
       <main id="contenu">
         <header data-hero className="pt-[calc(var(--nav-h)+3.5rem)] md:pt-[calc(var(--nav-h)+5rem)]">
@@ -42,7 +57,11 @@ export default async function ContentDetail({ slug, type }: ContentDetailProps) 
                 <Icon name="arrowRight" size={16} className="rotate-180" />
                 {sectionLabel[type]}
               </Link>
-              {date && <span className="ml-4 border-l border-line pl-4">{date}</span>}
+              {date && (
+                <time dateTime={typeof data.date === "string" ? data.date : undefined} className="ml-4 border-l border-line pl-4">
+                  {date}
+                </time>
+              )}
             </nav>
             <SplitText
               as="h1"
@@ -58,7 +77,7 @@ export default async function ContentDetail({ slug, type }: ContentDetailProps) 
           {data.image && (
             <div data-hero-media className="relative mx-auto mt-14 aspect-[16/9] max-w-[1440px] overflow-hidden md:mt-20 md:aspect-[21/9]">
               <div data-hero-parallax className="absolute inset-[-8%_0]">
-                <Image src={data.image} alt="" fill priority sizes="100vw" className="object-cover" />
+                <Image src={data.image} alt={data.imageAlt ?? data.title} fill priority sizes="100vw" className="object-cover" />
               </div>
             </div>
           )}

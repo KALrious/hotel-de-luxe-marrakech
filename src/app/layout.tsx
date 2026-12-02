@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Gloock, Hanken_Grotesk } from "next/font/google";
 import MotionProvider from "@/components/motion/MotionProvider";
+import JsonLd from "@/components/JsonLd";
+import { siteSchema } from "@/lib/schema";
 import "./globals.css";
 
 const gloock = Gloock({
@@ -54,7 +56,6 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Hôtel de Luxe Marrakech - Le Guide d'Exception",
     description: "Référencement des plus beaux hôtels de luxe à Marrakech, avec une mise en avant exclusive du Palais Ronsard Relais & Châteaux.",
-    url: "https://www.hotel-de-luxe-marrakech.com",
     siteName: "Hôtel de Luxe Marrakech",
     images: [
       {
@@ -99,6 +100,7 @@ export default function RootLayout({
         >
           Aller au contenu
         </a>
+        <JsonLd data={siteSchema()} />
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>

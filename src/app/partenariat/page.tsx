@@ -5,15 +5,16 @@ import PageHeader from "@/components/PageHeader";
 import SplitText from "@/components/SplitText";
 import { Icon } from "@/components/Icon";
 import { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Partenariats & Collaboration | Rayonner à Marrakech",
   description:
     "Devenez partenaire du premier guide de luxe à Marrakech. Mettez en avant votre établissement auprès d'une clientèle exigeante.",
   alternates: {
     canonical: "/partenariat",
   },
-};
+});
 
 const reasons = [
   {

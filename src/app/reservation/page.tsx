@@ -5,15 +5,16 @@ import HotelCard from "@/components/HotelCard";
 import BookingEngine from "@/components/BookingEngine";
 import { getHotels } from "@/lib/markdown";
 import { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Réservation de Séjours de Luxe à Marrakech",
   description:
     "Réservez votre séjour dans les plus beaux palais de Marrakech. Service de conciergerie et offres exclusives Palais Ronsard.",
   alternates: {
     canonical: "/reservation",
   },
-};
+});
 
 const fmt = (v?: string) =>
   v && /^\d{4}-\d{2}-\d{2}$/.test(v)

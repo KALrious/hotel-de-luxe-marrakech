@@ -3,15 +3,16 @@ import Footer from "@/components/Footer";
 import PageHeader from "@/components/PageHeader";
 import Image from "next/image";
 import { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Galerie Photos | L'Esprit du Palais Ronsard en Images",
   description:
     "Explorez notre galerie photos pour découvrir l'architecture, les jardins et l'atmosphère unique de Marrakech et du Palais Ronsard.",
   alternates: {
     canonical: "/galerie",
   },
-};
+});
 
 // Real photographs from the site's library. Spans compose an editorial wall.
 const images = [

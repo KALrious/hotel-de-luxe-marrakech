@@ -4,15 +4,16 @@ import HotelCard from "@/components/HotelCard";
 import PageHeader from "@/components/PageHeader";
 import { getHotels } from "@/lib/markdown";
 import { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Nos Hôtels de Luxe à Marrakech | Sélection d'Exception",
   description:
     "Découvrez notre collection exclusive des plus beaux hôtels et palais de Marrakech. Luxe, raffinement et hospitalité marocaine.",
   alternates: {
     canonical: "/hotels",
   },
-};
+});
 
 export default function HotelsListingPage() {
   const hotels = getHotels();

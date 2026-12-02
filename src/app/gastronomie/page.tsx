@@ -6,15 +6,16 @@ import { getRestaurants } from "@/lib/markdown";
 import Link from "next/link";
 import Image from "next/image";
 import { Metadata } from "next";
+import { withSocial } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Gastronomie & Tables d'Exception à Marrakech",
   description:
     "Explorez les meilleures adresses gastronomiques de Marrakech. Du potager bio du Palais Ronsard aux tables impériales de la ville.",
   alternates: {
     canonical: "/gastronomie",
   },
-};
+});
 
 export default function GastronomiePage() {
   const restaurants = getRestaurants();

@@ -1,3 +1,6 @@
+import JsonLd from "@/components/JsonLd";
+import { withSocial } from "@/lib/seo";
+import { breadcrumbSchema } from "@/lib/schema";
 import { getFtourBySlug, getFtours } from "@/lib/markdown";
 import { notFound } from "next/navigation";
 import HeroDetail from "@/components/HeroDetail";
@@ -12,13 +15,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   if (!ftour) return {};
 
-  return {
+  return withSocial({
     title: `${ftour.name} | Ftour Ramadan 2026 Marrakech`,
     description: ftour.description,
     alternates: {
       canonical: `/ftour/${slug}`,
     },
-  };
+  }, { image: ftour.image });
 }
 
 export async function generateStaticParams() {
@@ -35,6 +38,15 @@ export default async function FtourDetailPage({ params }: { params: Promise<{ sl
     .map((f) => ({ href: `/ftour/${f.slug}`, title: f.name, meta: `${f.hotel}, ${f.price}`, image: f.image }));
 
   return (
+    <>
+    <JsonLd
+      data={[
+        breadcrumbSchema([
+          { name: "Ftour", path: "/ftour" },
+          { name: ftour.name, path: `/ftour/${slug}` },
+        ]),
+      ]}
+    />
     <DetailLayout
       hero={
         <HeroDetail
@@ -76,5 +88,6 @@ export default async function FtourDetailPage({ params }: { params: Promise<{ sl
       }
       suggestions={{ title: "Autres ftours", items: others, all: { label: "Tous les ftours", href: "/ftour" } }}
     />
+    </>
   );
 }
