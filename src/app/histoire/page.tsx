@@ -8,7 +8,7 @@ import { Metadata } from "next";
 import { withSocial } from "@/lib/seo";
 
 export const metadata: Metadata = withSocial({
-  title: "Notre Histoire | L'Héritage du Palais Ronsard Marrakech",
+  title: "Notre Histoire | L'Héritage du Palais Ronsard",
   description:
     "Découvrez l'histoire de notre guide et l'engagement du Palais Ronsard pour faire rayonner l'excellence marocaine.",
   alternates: {

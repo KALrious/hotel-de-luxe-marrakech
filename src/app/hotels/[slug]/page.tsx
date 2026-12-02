@@ -1,11 +1,12 @@
 import JsonLd from "@/components/JsonLd";
 import { withSocial } from "@/lib/seo";
 import { hotelSchema, breadcrumbSchema } from "@/lib/schema";
-import { getHotelBySlug, getHotels } from "@/lib/markdown";
+import { getHotelBySlug, getHotels, getVenuesForHotel } from "@/lib/markdown";
 import { notFound } from "next/navigation";
 import HeroDetail from "@/components/HeroDetail";
 import InfoSidebar from "@/components/InfoSidebar";
 import DetailLayout from "@/components/DetailLayout";
+import HotelVenues from "@/components/HotelVenues";
 import { Metadata } from "next";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -37,6 +38,13 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
     .slice(0, 3)
     .map((h) => ({ href: `/hotels/${h.slug}`, title: h.title, meta: h.location, image: h.image }));
 
+  const { restaurants, spas, ftours } = getVenuesForHotel(slug);
+  const venues = [
+    ...restaurants.map((r) => ({ href: `/gastronomie/${r.slug}`, name: r.name, kind: `Restaurant, ${r.cuisine}` })),
+    ...spas.map((s) => ({ href: `/spas/${s.slug}`, name: s.name, kind: "Spa" })),
+    ...ftours.map((f) => ({ href: `/ftour/${f.slug}`, name: f.name, kind: "Ftour du Ramadan" })),
+  ];
+
   return (
     <>
     <JsonLd
@@ -60,6 +68,7 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
         />
       }
       content={hotel.content}
+      after={<HotelVenues hotel={hotel.title} venues={venues} />}
       sidebar={
         <InfoSidebar
           title="Services et atouts"

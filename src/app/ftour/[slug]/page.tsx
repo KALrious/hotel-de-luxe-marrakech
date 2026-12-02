@@ -1,7 +1,7 @@
 import JsonLd from "@/components/JsonLd";
 import { withSocial } from "@/lib/seo";
 import { breadcrumbSchema } from "@/lib/schema";
-import { getFtourBySlug, getFtours } from "@/lib/markdown";
+import { findHotelSlug, getFtourBySlug, getFtours } from "@/lib/markdown";
 import { notFound } from "next/navigation";
 import HeroDetail from "@/components/HeroDetail";
 import InfoSidebar from "@/components/InfoSidebar";
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!ftour) return {};
 
   return withSocial({
-    title: `${ftour.name} | Ftour Ramadan 2026 Marrakech`,
+    title: `${ftour.name} | Ftour à Marrakech`,
     description: ftour.description,
     alternates: {
       canonical: `/ftour/${slug}`,
@@ -32,6 +32,7 @@ export default async function FtourDetailPage({ params }: { params: Promise<{ sl
   const { slug } = await params;
   const ftour = getFtourBySlug(slug);
   if (!ftour) notFound();
+  const hotelSlug = findHotelSlug(ftour.hotel);
 
   const others = getFtours()
     .filter((f) => f.slug !== slug)
@@ -77,7 +78,7 @@ export default async function FtourDetailPage({ params }: { params: Promise<{ sl
         <InfoSidebar
           title="Réservation"
           items={[
-            { icon: "building", label: ftour.hotel },
+            { icon: "building", label: ftour.hotel, href: hotelSlug ? `/hotels/${hotelSlug}` : undefined },
             { icon: "clock", label: ftour.timing },
             { icon: "wallet", label: ftour.price },
             ...(ftour.ramadanDates ? [{ icon: "calendar" as const, label: ftour.ramadanDates }] : []),

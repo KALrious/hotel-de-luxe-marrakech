@@ -76,7 +76,10 @@ export function hotelSchema(hotel: HotelData): Json {
   };
 }
 
-export function restaurantSchema(rest: RestaurantData): Json {
+const hotelRef = (name: string, slug?: string): Json =>
+  slug ? { "@type": "Hotel", "@id": `${absoluteUrl(`/hotels/${slug}`)}#hotel`, name } : { "@type": "Hotel", name };
+
+export function restaurantSchema(rest: RestaurantData, hotelSlug?: string): Json {
   return {
     "@context": "https://schema.org",
     "@type": "Restaurant",
@@ -86,12 +89,12 @@ export function restaurantSchema(rest: RestaurantData): Json {
     image: absoluteUrl(rest.image),
     servesCuisine: rest.cuisine,
     address: marrakechAddress(),
-    containedInPlace: { "@type": "Hotel", name: rest.hotel },
+    containedInPlace: hotelRef(rest.hotel, hotelSlug),
     sameAs: officialUrl(rest.bookingUrl),
   };
 }
 
-export function spaSchema(spa: SpaData): Json {
+export function spaSchema(spa: SpaData, hotelSlug?: string): Json {
   return {
     "@context": "https://schema.org",
     "@type": "DaySpa",
@@ -100,7 +103,7 @@ export function spaSchema(spa: SpaData): Json {
     url: absoluteUrl(`/spas/${spa.slug}`),
     image: absoluteUrl(spa.image),
     address: marrakechAddress(),
-    containedInPlace: { "@type": "Hotel", name: spa.hotel },
+    containedInPlace: hotelRef(spa.hotel, hotelSlug),
     sameAs: officialUrl(spa.bookingUrl),
   };
 }
@@ -118,5 +121,26 @@ export function articleSchema(item: ContentItem, path: string, kind: "Article" |
     ...(item.date ? { datePublished: item.date, dateModified: item.updated ?? item.date } : {}),
     author: { "@id": ORG_ID, "@type": "Organization", name: SITE_NAME },
     publisher: { "@id": ORG_ID },
+  };
+}
+
+/** Listing page: a CollectionPage whose main entity is the ordered list of items. */
+export function collectionSchema(page: { name: string; path: string }, items: { name: string; path: string }[]): Json {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: page.name,
+    url: absoluteUrl(page.path),
+    isPartOf: { "@id": WEBSITE_ID },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: items.length,
+      itemListElement: items.map((item, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: item.name,
+        url: absoluteUrl(item.path),
+      })),
+    },
   };
 }

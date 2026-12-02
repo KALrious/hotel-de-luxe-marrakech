@@ -1,3 +1,5 @@
+import JsonLd from "@/components/JsonLd";
+import { collectionSchema } from "@/lib/schema";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageHeader from "@/components/PageHeader";
@@ -10,7 +12,7 @@ import { Metadata } from "next";
 import { withSocial } from "@/lib/seo";
 
 export const metadata: Metadata = withSocial({
-  title: "Bien-être & Spas de Luxe à Marrakech | Sanctuaires de Sérénité",
+  title: "Spas de Luxe à Marrakech | Sanctuaires de Sérénité",
   description:
     "Les meilleurs spas et hammams de luxe à Marrakech pour une expérience de détente absolue et de soins orientaux raffinés.",
   alternates: {
@@ -23,6 +25,12 @@ export default function SpasPage() {
 
   return (
     <>
+      <JsonLd
+        data={collectionSchema(
+          { name: "Spas de luxe à Marrakech", path: "/spas" },
+          spas.map((h) => ({ name: h.name, path: `/spas/${h.slug}` })),
+        )}
+      />
       <Navbar />
       <main id="contenu">
         <PageHeader

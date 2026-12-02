@@ -1,3 +1,5 @@
+import JsonLd from "@/components/JsonLd";
+import { collectionSchema } from "@/lib/schema";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageHeader from "@/components/PageHeader";
@@ -23,6 +25,12 @@ export default function FtourPage() {
 
   return (
     <>
+      <JsonLd
+        data={collectionSchema(
+          { name: "Ftour d'exception à Marrakech", path: "/ftour" },
+          ftours.map((h) => ({ name: h.name, path: `/ftour/${h.slug}` })),
+        )}
+      />
       <Navbar />
       <main id="contenu">
         <PageHeader

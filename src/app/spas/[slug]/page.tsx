@@ -1,7 +1,7 @@
 import JsonLd from "@/components/JsonLd";
 import { withSocial } from "@/lib/seo";
 import { spaSchema, breadcrumbSchema } from "@/lib/schema";
-import { getSpaBySlug, getSpas } from "@/lib/markdown";
+import { findHotelSlug, getSpaBySlug, getSpas } from "@/lib/markdown";
 import { notFound } from "next/navigation";
 import HeroDetail from "@/components/HeroDetail";
 import InfoSidebar from "@/components/InfoSidebar";
@@ -31,6 +31,7 @@ export default async function SpaDetailPage({ params }: { params: Promise<{ slug
   const { slug } = await params;
   const spa = getSpaBySlug(slug);
   if (!spa) notFound();
+  const hotelSlug = findHotelSlug(spa.hotel);
 
   const others = getSpas()
     .filter((s) => s.slug !== slug)
@@ -40,7 +41,7 @@ export default async function SpaDetailPage({ params }: { params: Promise<{ slug
     <>
     <JsonLd
       data={[
-        spaSchema(spa),
+        spaSchema(spa, hotelSlug),
         breadcrumbSchema([
           { name: "Spas", path: "/spas" },
           { name: spa.name, path: `/spas/${slug}` },
@@ -63,7 +64,7 @@ export default async function SpaDetailPage({ params }: { params: Promise<{ slug
           title="Le rituel"
           items={[
             ...(spa.highlights ?? []).map((label) => ({ icon: "leaf" as const, label })),
-            { icon: "building" as const, label: spa.hotel },
+            { icon: "building" as const, label: spa.hotel, href: hotelSlug ? `/hotels/${hotelSlug}` : undefined },
           ]}
           bookingUrl={spa.bookingUrl}
           bookingLabel="Prendre rendez-vous"

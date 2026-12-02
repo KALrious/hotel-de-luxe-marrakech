@@ -5,6 +5,8 @@ import { Icon, type IconName } from "@/components/Icon";
 interface InfoItem {
   icon: IconName;
   label: string;
+  /** Internal link for the item, e.g. the hotel a table belongs to. */
+  href?: string;
 }
 
 interface InfoSidebarProps {
@@ -24,7 +26,13 @@ export default function InfoSidebar({ title, items, bookingUrl, bookingLabel, sh
           {items.map((item, idx) => (
             <li key={idx} className="flex items-start gap-3 text-bone/90">
               <Icon name={item.icon} size={20} className="mt-0.5 shrink-0 text-clay" />
-              <span>{item.label}</span>
+              {item.href ? (
+                <Link href={item.href} className="link-line hover:text-clay">
+                  {item.label}
+                </Link>
+              ) : (
+                <span>{item.label}</span>
+              )}
             </li>
           ))}
         </ul>

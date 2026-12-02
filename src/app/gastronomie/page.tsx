@@ -1,3 +1,5 @@
+import JsonLd from "@/components/JsonLd";
+import { collectionSchema } from "@/lib/schema";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageHeader from "@/components/PageHeader";
@@ -22,6 +24,12 @@ export default function GastronomiePage() {
 
   return (
     <>
+      <JsonLd
+        data={collectionSchema(
+          { name: "Restaurants gastronomiques à Marrakech", path: "/gastronomie" },
+          restaurants.map((h) => ({ name: h.name, path: `/gastronomie/${h.slug}` })),
+        )}
+      />
       <Navbar />
       <main id="contenu">
         <PageHeader

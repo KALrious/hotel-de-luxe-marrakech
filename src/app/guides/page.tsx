@@ -1,3 +1,5 @@
+import JsonLd from "@/components/JsonLd";
+import { collectionSchema } from "@/lib/schema";
 import ContentListing from "@/components/ContentListing";
 import { getContentItems } from "@/lib/markdown";
 import { Metadata } from 'next';
@@ -15,11 +17,19 @@ export default function GuidesPage() {
     const guides = getContentItems("guides");
 
     return (
-        <ContentListing
-            title="Guides"
-            subtitle="Nos recommandations exclusives pour un séjour inoubliable."
-            items={guides}
-            basePath="/guides"
-        />
+        <>
+            <JsonLd
+              data={collectionSchema(
+                { name: "Guides pratiques Marrakech", path: "/guides" },
+                guides.map((h) => ({ name: h.title, path: `/guides/${h.slug}` })),
+              )}
+            />
+            <ContentListing
+                title="Guides"
+                subtitle="Nos recommandations exclusives pour un séjour inoubliable."
+                items={guides}
+                basePath="/guides"
+            />
+        </>
     );
 }

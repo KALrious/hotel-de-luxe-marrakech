@@ -1,3 +1,5 @@
+import JsonLd from "@/components/JsonLd";
+import { collectionSchema } from "@/lib/schema";
 import ContentListing from "@/components/ContentListing";
 import { getContentItems } from "@/lib/markdown";
 import { Metadata } from 'next';
@@ -15,11 +17,19 @@ export default function ArticlesPage() {
     const articles = getContentItems("articles");
 
     return (
-        <ContentListing
-            title="Magazine"
-            subtitle="Chroniques et récits sur l'art de vivre à Marrakech."
-            items={articles}
-            basePath="/articles"
-        />
+        <>
+            <JsonLd
+              data={collectionSchema(
+                { name: "Magazine Marrakech", path: "/articles" },
+                articles.map((h) => ({ name: h.title, path: `/articles/${h.slug}` })),
+              )}
+            />
+            <ContentListing
+                title="Magazine"
+                subtitle="Chroniques et récits sur l'art de vivre à Marrakech."
+                items={articles}
+                basePath="/articles"
+            />
+        </>
     );
 }

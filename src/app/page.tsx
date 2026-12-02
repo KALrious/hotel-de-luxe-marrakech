@@ -12,7 +12,7 @@ import { getHotels, getFtours, getRestaurants, getSpas } from "@/lib/markdown";
 import { getRelAttributes, withSocial } from "@/lib/seo";
 
 export const metadata: Metadata = withSocial({
-  title: "Hôtel de Luxe Marrakech | Le Guide d'Exception & Réservation",
+  title: "Hôtel de Luxe Marrakech : les plus beaux palais et resorts",
   description:
     "Découvrez les plus beaux hôtels et palais de Marrakech. Guide exclusif, réservations en direct et sélection raffinée par le Palais Ronsard.",
   alternates: {

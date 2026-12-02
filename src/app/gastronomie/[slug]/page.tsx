@@ -1,7 +1,7 @@
 import JsonLd from "@/components/JsonLd";
 import { withSocial } from "@/lib/seo";
 import { restaurantSchema, breadcrumbSchema } from "@/lib/schema";
-import { getRestaurantBySlug, getRestaurants } from "@/lib/markdown";
+import { findHotelSlug, getRestaurantBySlug, getRestaurants } from "@/lib/markdown";
 import { notFound } from "next/navigation";
 import HeroDetail from "@/components/HeroDetail";
 import InfoSidebar from "@/components/InfoSidebar";
@@ -31,6 +31,7 @@ export default async function RestaurantDetailPage({ params }: { params: Promise
   const { slug } = await params;
   const rest = getRestaurantBySlug(slug);
   if (!rest) notFound();
+  const hotelSlug = findHotelSlug(rest.hotel);
 
   const others = getRestaurants()
     .filter((r) => r.slug !== slug)
@@ -41,7 +42,7 @@ export default async function RestaurantDetailPage({ params }: { params: Promise
     <>
     <JsonLd
       data={[
-        restaurantSchema(rest),
+        restaurantSchema(rest, hotelSlug),
         breadcrumbSchema([
           { name: "Gastronomie", path: "/gastronomie" },
           { name: rest.name, path: `/gastronomie/${slug}` },
@@ -65,7 +66,7 @@ export default async function RestaurantDetailPage({ params }: { params: Promise
           items={[
             { icon: "dish", label: rest.cuisine },
             { icon: "chef", label: `Chef : ${rest.chef}` },
-            { icon: "building", label: rest.hotel },
+            { icon: "building", label: rest.hotel, href: hotelSlug ? `/hotels/${hotelSlug}` : undefined },
           ]}
           bookingUrl={rest.bookingUrl}
           bookingLabel="Réserver une table"

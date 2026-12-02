@@ -1,3 +1,5 @@
+import JsonLd from "@/components/JsonLd";
+import { collectionSchema } from "@/lib/schema";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import HotelCard from "@/components/HotelCard";
@@ -7,7 +9,7 @@ import { Metadata } from "next";
 import { withSocial } from "@/lib/seo";
 
 export const metadata: Metadata = withSocial({
-  title: "Nos Hôtels de Luxe à Marrakech | Sélection d'Exception",
+  title: "Hôtels de Luxe à Marrakech | Notre Sélection d'Exception",
   description:
     "Découvrez notre collection exclusive des plus beaux hôtels et palais de Marrakech. Luxe, raffinement et hospitalité marocaine.",
   alternates: {
@@ -21,6 +23,12 @@ export default function HotelsListingPage() {
 
   return (
     <>
+      <JsonLd
+        data={collectionSchema(
+          { name: "Hôtels de luxe à Marrakech", path: "/hotels" },
+          hotels.map((h) => ({ name: h.title, path: `/hotels/${h.slug}` })),
+        )}
+      />
       <Navbar />
       <main id="contenu">
         <PageHeader

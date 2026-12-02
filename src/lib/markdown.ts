@@ -243,3 +243,29 @@ export function getContentItemBySlug(subDir: string, slug: string): ContentItem 
     } as ContentItem;
 }
 
+
+const normalizeHotelName = (name: string) =>
+    name
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .toLowerCase()
+        .replace(/relais\s*&\s*chateaux|marrakech/g, "")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+
+/** Slug of the hotel page a venue belongs to, matched on the hotel's name. */
+export function findHotelSlug(hotelName?: string): string | undefined {
+    if (!hotelName) return undefined;
+    const target = normalizeHotelName(hotelName);
+    return getHotels().find((h) => normalizeHotelName(h.title) === target)?.slug;
+}
+
+/** Restaurants, spas and ftours located in a given hotel. */
+export function getVenuesForHotel(hotelSlug: string) {
+    const inHotel = (v: { hotel: string }) => findHotelSlug(v.hotel) === hotelSlug;
+    return {
+        restaurants: getRestaurants().filter(inHotel),
+        spas: getSpas().filter(inHotel),
+        ftours: getFtours().filter(inHotel),
+    };
+}
