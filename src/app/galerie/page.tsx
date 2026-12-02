@@ -1,63 +1,96 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import PageHeader from "@/components/PageHeader";
 import Image from "next/image";
-import { Metadata } from 'next';
+import { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: "Galerie Photos | L'Esprit du Palais Ronsard en Images",
-    description: "Explorez notre galerie photos pour découvrir l'architecture, les jardins et l'atmosphère unique de Marrakech et du Palais Ronsard.",
-    alternates: {
-        canonical: '/galerie',
-    },
+  title: "Galerie Photos | L'Esprit du Palais Ronsard en Images",
+  description:
+    "Explorez notre galerie photos pour découvrir l'architecture, les jardins et l'atmosphère unique de Marrakech et du Palais Ronsard.",
+  alternates: {
+    canonical: "/galerie",
+  },
 };
 
+// Real photographs from the site's library. Spans compose an editorial wall.
+const images = [
+  {
+    src: "/images/hotels/palais-ronsard-hero.webp",
+    title: "La piscine au crépuscule",
+    alt: "Piscine du Palais Ronsard entourée d'arcades et de lanternes",
+    col: "md:col-span-7",
+    ratio: "aspect-square",
+  },
+  {
+    src: "/images/hotels/palais-ronsard/le-spa-du-palais-ronsard-relais-chateau.webp",
+    title: "Le spa du Palais Ronsard",
+    alt: "Le spa du Palais Ronsard",
+    col: "md:col-span-5 md:mt-24",
+    ratio: "aspect-[4/5]",
+  },
+  {
+    src: "/images/hotels/palais-ronsard/le-relais-et-cahteaux-palais-ronsard-au-coucher-de-soleil.webp",
+    title: "La façade à la nuit tombée",
+    alt: "Façade du Palais Ronsard illuminée au coucher du soleil",
+    col: "md:col-span-12",
+    ratio: "aspect-[16/9] md:aspect-[21/9]",
+  },
+  {
+    src: "/images/hotels/palais-ronsard/restaurant-le-jardin-d-hiver-relais-chateau.webp",
+    title: "Le Jardin d'Hiver",
+    alt: "Salle du restaurant Le Jardin d'Hiver",
+    col: "md:col-span-5",
+    ratio: "aspect-[4/5]",
+  },
+  {
+    src: "/images/hotels/palais-ronsard/restaurant-le-verger-relais-chateau.webp",
+    title: "Le Verger",
+    alt: "Terrasse du restaurant Le Verger dans les jardins",
+    col: "md:col-span-7 md:mt-32",
+    ratio: "aspect-[4/3]",
+  },
+  {
+    src: "/images/hotels/l-art-de-vivre.webp",
+    title: "Un patio de zellige",
+    alt: "Patio marocain avec bassin de zellige vert et arcades sculptées",
+    col: "md:col-span-8",
+    ratio: "aspect-[5/4]",
+  },
+  {
+    src: "/images/articles/palmerais.webp",
+    title: "La Palmeraie",
+    alt: "Palmiers de la Palmeraie de Marrakech",
+    col: "md:col-span-4 md:mt-40",
+    ratio: "aspect-[3/4]",
+  },
+];
+
 export default function GaleriePage() {
-    const images = [
-        { title: "Suite Royale", desc: "Éclats d'orient et confort moderne." },
-        { title: "Jardins Secrets", desc: "Une oasis de fraîcheur au cœur de la Palmeraie." },
-        { title: "Détails Artisanaux", desc: "Le savoir-faire ancestral marocain." },
-        { title: "Piscine au Crépuscule", desc: "Moments magiques sous le ciel de Marrakech." },
-        { title: "Gastronomie", desc: "Les saveurs du potager Relais & Châteaux." },
-        { title: "Architecture", desc: "Un hommage aux années 30." },
-    ];
+  return (
+    <>
+      <Navbar />
+      <main id="contenu">
+        <PageHeader
+          title="Galerie"
+          intro="Jardins, patios, tables et lumières du soir : l'esprit de Marrakech en images."
+          crumb={{ label: "Galerie" }}
+        />
 
-    return (
-        <main className="min-h-screen bg-white">
-            <Navbar />
-
-            <section className="pt-40 pb-20 bg-luxury-charcoal text-white text-center">
-                <div className="container mx-auto px-6">
-                    <span className="text-gold-500 text-xs uppercase tracking-[0.4em] mb-4 block">Capturer l'Émotion</span>
-                    <h1 className="text-4xl md:text-6xl font-serif tracking-widest uppercase mb-6">
-                        Galerie Photos
-                    </h1>
-                    <p className="text-stone-400 font-sans max-w-2xl mx-auto italic">
-                        Une immersion visuelle dans l'univers de Hôtel de Luxe Marrakech.
-                    </p>
+        <section className="mx-auto max-w-[1440px] px-5 pb-28 md:px-10 md:pb-40">
+          <div className="grid gap-x-8 gap-y-14 border-t border-line pt-14 md:grid-cols-12">
+            {images.map((img) => (
+              <figure key={img.src} className={img.col}>
+                <div data-reveal-img className={`relative overflow-hidden bg-ink-2 ${img.ratio}`}>
+                  <Image src={img.src} alt={img.alt} fill sizes="(min-width: 768px) 60vw, 95vw" className="object-cover" />
                 </div>
-            </section>
-
-            <section className="py-24">
-                <div className="container mx-auto px-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {images.map((img, idx) => (
-                            <div key={idx} className="group relative aspect-square bg-stone-100 overflow-hidden">
-                                <div className="absolute inset-0 bg-stone-200 flex items-center justify-center text-stone-400 font-serif italic text-sm">
-                                    Image {idx + 1}
-                                </div>
-                                {/* Overlay on hover */}
-                                <div className="absolute inset-0 bg-luxury-charcoal/80 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col items-center justify-center p-8 text-center">
-                                    <h3 className="text-white font-serif uppercase tracking-widest text-lg mb-2">{img.title}</h3>
-                                    <div className="w-10 h-[1px] bg-gold-500 mb-4" />
-                                    <p className="text-stone-300 text-xs font-sans italic">{img.desc}</p>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            <Footer />
-        </main>
-    );
+                <figcaption className="mt-4 text-sm text-mist">{img.title}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
 }

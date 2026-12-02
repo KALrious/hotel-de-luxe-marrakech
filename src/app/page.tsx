@@ -1,370 +1,400 @@
+import Link from "next/link";
+import Image from "next/image";
+import { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import HotelCard from "@/components/HotelCard";
 import BookingEngine from "@/components/BookingEngine";
-import { getHotels, getFtours } from "@/lib/markdown";
-import Link from "next/link";
-import { ArrowRight, Award, UtensilsCrossed } from "lucide-react";
-import Image from "next/image";
-import { Metadata } from "next";
+import SplitText from "@/components/SplitText";
+import IndexList, { type IndexItem } from "@/components/IndexList";
+import { Icon } from "@/components/Icon";
+import { getHotels, getFtours, getRestaurants, getSpas } from "@/lib/markdown";
+import { getRelAttributes } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Hôtel de Luxe Marrakech | Le Guide d'Exception & Réservation",
   description:
     "Découvrez les plus beaux hôtels et palais de Marrakech. Guide exclusif, réservations en direct et sélection raffinée par le Palais Ronsard.",
   alternates: {
-    canonical: '/',
+    canonical: "/",
   },
 };
 
+const shell = "mx-auto max-w-[1440px] px-5 md:px-10";
+
 export default function Home() {
-  const allHotels = getHotels();
-  const featuredHotel = allHotels.find((h) => h.featured) || allHotels[0];
-  const allFtours = getFtours();
-  const featuredFtour = allFtours.find((f) => f.featured) || allFtours[0];
-  const popularFtours = allFtours.filter((f) => !f.featured).slice(0, 3);
+  const hotels = getHotels();
+  const ronsard = hotels.find((h) => h.slug === "palais-ronsard") ?? hotels.find((h) => h.featured) ?? hotels[0];
+  const ftours = getFtours();
+  const featuredFtour = ftours.find((f) => f.featured) ?? ftours[0];
+  const otherFtours = ftours.filter((f) => f !== featuredFtour);
+
+  const index: IndexItem[] = [
+    ...getRestaurants().map((r) => ({
+      href: `/gastronomie/${r.slug}`,
+      name: r.name,
+      place: r.hotel,
+      kind: "Table",
+      image: r.image,
+    })),
+    ...getSpas().map((s) => ({
+      href: `/spas/${s.slug}`,
+      name: s.name,
+      place: s.hotel,
+      kind: "Spa",
+      image: s.image,
+    })),
+  ];
 
   return (
-    <main className="min-h-screen">
+    <>
       <Navbar />
-
-      {/* Hero Section - SEO Focus & Booking Engine */}
-      <section className="relative min-h-screen flex flex-col items-center justify-center pt-20 overflow-hidden">
-        <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-transform duration-[20000ms] hover:scale-110"
-          style={{
-            backgroundImage: `url('/images/hotels/palais-ronsard-hero.webp')`,
-          }}
-        >
-          <div className="absolute inset-0 bg-black/50" />
-        </div>
-
-        <div className="relative z-10 text-center px-6 max-w-5xl mx-auto mb-16 animate-fade-in text-white">
-          <span className="inline-block text-gold-500 font-serif tracking-[0.4em] mb-6 uppercase text-sm">
-            Guide d&apos;exception & Réservation
-          </span>
-          <h1 className="text-5xl md:text-8xl font-serif tracking-widest mb-8 leading-tight">
-            HÔTEL DE LUXE <br /> MARRAKECH
-          </h1>
-          <p className="text-lg md:text-xl text-stone-200 font-sans max-w-2xl mx-auto leading-relaxed italic mb-12">
-            &quot;Le guide référence pour découvrir les palais et riads les plus
-            prestigieux de la ville rouge.&quot;
-          </p>
-
-          <BookingEngine />
-        </div>
-
-        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce flex flex-col items-center cursor-pointer">
-          <span className="text-[10px] uppercase tracking-[0.3em] text-white/60 mb-4 whitespace-nowrap">
-            Découvrir le Palais Ronsard
-          </span>
-          <div className="w-[1px] h-10 bg-white/50 mx-auto" />
-        </div>
-      </section>
-
-      {/* Featured: Palais Ronsard (Our Favorite Relais & Châteaux) */}
-      <section className="py-32 bg-luxury-cream border-y border-stone-200">
-        <div className="container mx-auto px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
-            <div className="relative aspect-[4/5] overflow-hidden group">
-              <div
-                className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 group-hover:scale-105"
-                style={{
-                  backgroundImage: `url('images/hotels/palais-ronsard/le-relais-et-cahteaux-palais-ronsard-au-coucher-de-soleil.webp')`,
-                }}
+      <main id="contenu">
+        {/* Hero */}
+        <section data-hero className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden">
+          <div data-hero-media className="absolute inset-0 bg-ink-2">
+            <div data-hero-parallax className="absolute inset-[-6%_0]">
+              <Image
+                src="/images/hotels/palais-ronsard/le-relais-et-cahteaux-palais-ronsard-au-coucher-de-soleil.webp"
+                alt="La façade du Palais Ronsard illuminée au crépuscule, bordée de palmiers, dans la Palmeraie de Marrakech"
+                fill
+                priority
+                sizes="100vw"
+                className="object-cover"
               />
-              <div className="absolute top-0 right-0 bg-white/95 backdrop-blur-sm shadow-2xl p-6 flex flex-col items-center border-l-4 border-gold-500 transform translate-x-4 -translate-y-4">
-                <Award className="text-gold-600 mb-2" size={28} />
-                <span className="text-[9px] uppercase tracking-[0.4em] text-luxury-charcoal font-bold">
-                  Membre de
-                </span>
-                <span className="text-[12px] font-serif italic text-gold-700">
-                  Relais & Châteaux
-                </span>
-              </div>
             </div>
-            <div className="space-y-8">
-              <div className="inline-flex items-center space-x-4">
-                <span className="w-12 h-[1px] bg-gold-500" />
-                <span className="text-gold-600 uppercase tracking-[0.4em] text-xs font-bold">
-                  Notre Signature Favoris
-                </span>
-              </div>
-              <h2 className="text-4xl md:text-6xl font-serif text-luxury-charcoal tracking-widest uppercase leading-tight">
-                PALAIS RONSARD <br />{" "}
-                <span className="text-3xl md:text-4xl text-stone-500 font-serif">
-                  Relais & Châteaux
-                </span>
-              </h2>
-              <p className="text-stone-600 leading-relaxed font-sans text-lg">
-                Plus qu&apos;un hôtel, le Palais Ronsard est le cœur battant de
-                notre sélection. Ce joyau signé Relais & Châteaux au cœur de la
-                Palmeraie offre une expérience hors du temps où chaque détail a
-                été pensé pour l&apos;excellence.
+            <div className="absolute inset-0 bg-[linear-gradient(to_top,oklch(0.165_0.018_168)_4%,oklch(0.165_0.018_168/0.7)_34%,oklch(0.165_0.018_168/0.05)_66%,oklch(0.165_0.018_168/0.5)_100%)]" />
+          </div>
+
+          <div className={`relative z-[var(--z-raised)] w-full ${shell} pb-8 pt-[calc(var(--nav-h)+4rem)] md:pb-10`}>
+            <SplitText
+              as="h1"
+              text="Les plus beaux *hôtels de luxe* de Marrakech"
+              className="max-w-[14ch] font-display text-[clamp(3rem,1.2rem+6.6vw,6rem)] leading-[0.98] tracking-[-0.03em]"
+            />
+
+            <div className="mt-8 grid gap-8 md:mt-10 lg:grid-cols-12 lg:items-end">
+              <p data-hero-in className="max-w-[44ch] text-lg leading-relaxed text-bone/85 lg:col-span-5">
+                Palais, riads et resorts, de la Palmeraie à la médina : une sélection commentée pour
+                choisir l&apos;adresse qui vous ressemble.
               </p>
-              <div className="pt-6">
-                <Link
-                  href={`/hotels/${featuredHotel.slug}`}
-                  className="inline-block px-12 py-5 border border-luxury-charcoal text-luxury-charcoal uppercase tracking-[0.3em] text-xs font-bold hover:bg-luxury-charcoal hover:text-white transition-all duration-500"
-                >
-                  Vivre l&apos;Expérience
+              <div data-hero-in className="flex flex-wrap gap-3 lg:col-span-7 lg:justify-end">
+                <Link href="#collection" className="btn btn-primary">
+                  Explorer la collection
+                  <Icon name="arrowRight" size={18} className="btn-arrow" />
+                </Link>
+                <Link href={`/hotels/${ronsard.slug}`} className="btn btn-ghost">
+                  Le Palais Ronsard
                 </Link>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Ftour Ramadan 2026 Section */}
-      <section className="py-32 bg-white border-y border-stone-200">
-        <div className="container mx-auto px-6">
-          {/* Section Header */}
-          <div className="text-center mb-20">
-            <div className="inline-block px-6 py-2 border border-gold-500 mb-6">
-              <span className="text-gold-600 text-[10px] uppercase tracking-[0.4em] font-bold">
-                🌙 Ramadan 2026
-              </span>
+            <div data-hero-in className="mt-10 md:mt-14">
+              <BookingEngine />
             </div>
-            <h2 className="text-4xl md:text-6xl font-serif text-luxury-charcoal tracking-widest uppercase mb-6">
-              FTOUR D&apos;EXCEPTION
-            </h2>
-            <div className="w-20 h-[1px] bg-gold-500 mx-auto mb-8" />
-            <p className="text-stone-600 font-sans max-w-2xl mx-auto leading-relaxed">
-              Célébrez le mois sacré du Ramadan dans les plus beaux palaces de
-              Marrakech. Découvrez nos sélections exclusives de ftour
-              gastronomiques.
-            </p>
-            <p className="text-gold-600 text-sm font-bold mt-4 tracking-widest">
-              18 février - 28 mars 2026
-            </p>
           </div>
+        </section>
 
-          {/* Featured Ftour - Palais Ronsard Exclusive */}
-          {featuredFtour && (
-            <div className="mb-20 bg-luxury-cream border border-gold-500/30 overflow-hidden">
-              <div className="grid grid-cols-1 lg:grid-cols-2">
-                <div className="relative aspect-[4/3] lg:aspect-auto">
-                  <div
-                    className="absolute inset-0 bg-cover bg-center"
-                    style={{ backgroundImage: `url('${featuredFtour.image}')` }}
-                  >
-                    <div className="absolute inset-0 bg-gradient-to-r from-black/40 to-transparent" />
-                  </div>
-                  <div className="absolute top-8 left-8 bg-gold-500 text-white px-6 py-3 shadow-lg">
-                    <p className="text-[10px] uppercase tracking-[0.3em] font-bold">
-                      Offre Exclusive
-                    </p>
-                  </div>
-                </div>
-                <div className="p-12 lg:p-16 flex flex-col justify-center">
-                  <div className="flex items-center space-x-4 mb-6">
-                    <UtensilsCrossed size={24} className="text-gold-500" />
-                    <span className="text-[10px] uppercase tracking-widest text-stone-500">
-                      {featuredFtour.hotel}
-                    </span>
-                  </div>
-                  <h3 className="text-3xl md:text-4xl font-serif text-luxury-charcoal tracking-widest uppercase mb-6 leading-tight">
-                    {featuredFtour.name}
-                  </h3>
-                  <div className="w-16 h-[1px] bg-gold-500 mb-6" />
-                  <p className="text-stone-600 leading-relaxed mb-8 italic">
-                    &quot;{featuredFtour.description}&quot;
-                  </p>
-                  <div className="grid grid-cols-2 gap-6 mb-10 pt-6 border-t border-stone-200">
-                    <div>
-                      <p className="text-[9px] uppercase tracking-widest text-stone-400 mb-2">
-                        Horaires
-                      </p>
-                      <p className="text-sm font-bold text-luxury-charcoal">
-                        {featuredFtour.timing}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[9px] uppercase tracking-widest text-stone-400 mb-2">
-                        Tarif
-                      </p>
-                      <p className="text-sm font-bold text-gold-600">
-                        {featuredFtour.price}
-                      </p>
-                    </div>
-                  </div>
-                  <Link
-                    href={`/ftour/${featuredFtour.slug}`}
-                    className="inline-block px-10 py-4 bg-luxury-charcoal text-white uppercase tracking-[0.3em] text-xs font-bold hover:bg-gold-600 transition-all duration-500 text-center"
-                  >
-                    Découvrir & Réserver
-                  </Link>
-                </div>
+        {/* Manifesto */}
+        <section className={`${shell} py-28 md:py-44`}>
+          <div className="grid gap-10 lg:grid-cols-12">
+            <SplitText
+              as="p"
+              scrub
+              text="Marrakech ne se visite pas, elle se vit. Entre les murs ocre de la médina et les jardins secrets de la Palmeraie, voici les palais, les tables et les spas qui en donnent la pleine mesure."
+              className="font-display text-[clamp(1.9rem,1rem+3.2vw,4rem)] leading-[1.12] tracking-[-0.02em] lg:col-span-10"
+            />
+            <div data-reveal className="lg:col-span-4 lg:col-start-9">
+              <p className="leading-relaxed text-mist">
+                Chaque adresse de ce guide a été choisie pour son caractère, son service et sa façon
+                singulière de recevoir.
+              </p>
+              <Link href="/histoire" className="link-line mt-4 inline-flex items-center gap-2 text-bone">
+                Lire notre histoire
+                <Icon name="arrowRight" size={16} />
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* Palais Ronsard */}
+        <section className={`${shell} pb-28 md:pb-44`} aria-labelledby="ronsard-title">
+          <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
+            <div className="relative lg:col-span-7">
+              <div data-reveal-img className="relative aspect-[4/5] overflow-hidden bg-ink-2 md:aspect-square">
+                <Image
+                  src="/images/hotels/palais-ronsard-hero.webp"
+                  alt="La piscine du Palais Ronsard bordée d'arcades, de bougainvilliers et de lanternes allumées"
+                  fill
+                  sizes="(min-width: 1024px) 55vw, 95vw"
+                  className="object-cover"
+                />
+              </div>
+              <div
+                data-reveal-img
+                className="relative -mt-24 ml-auto aspect-[4/3] w-[52%] overflow-hidden border-[6px] border-ink bg-ink-2 md:-mt-40 lg:-mr-16 lg:w-[46%]"
+              >
+                <Image
+                  src="/images/hotels/palais-ronsard/le-spa-du-palais-ronsard-relais-chateau.webp"
+                  alt="Le spa du Palais Ronsard"
+                  fill
+                  sizes="(min-width: 1024px) 26vw, 50vw"
+                  className="object-cover"
+                />
               </div>
             </div>
-          )}
 
-          {/* Popular Ftours Grid */}
-          {popularFtours.length > 0 && (
-            <div>
-              <div className="flex items-end justify-between mb-12">
-                <div>
-                  <span className="text-gold-600 text-[10px] uppercase tracking-[0.3em] font-bold block mb-2">
-                    Sélection
-                  </span>
-                  <h3 className="text-2xl md:text-3xl font-serif text-luxury-charcoal tracking-widest uppercase">
-                    Autres Offres Ftour
-                  </h3>
-                </div>
-                <Link
-                  href="/ftour"
-                  className="text-xs uppercase tracking-widest text-stone-500 hover:text-gold-500 flex items-center transition-colors"
-                >
-                  Tout voir <ArrowRight size={14} className="ml-2" />
-                </Link>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                {popularFtours.map((ftour, idx) => (
-                  <div
-                    key={idx}
-                    className="group border border-stone-100 p-10 hover:border-gold-500 transition-all duration-500"
-                  >
-                    <UtensilsCrossed
-                      size={24}
-                      className="text-gold-500 mb-6 transform group-hover:scale-110 transition-transform"
-                    />
-                    <span className="text-[9px] uppercase tracking-widest text-stone-500 block mb-3">
-                      {ftour.hotel}
-                    </span>
-                    <h4 className="text-xl font-serif text-luxury-charcoal tracking-widest uppercase mb-4 leading-tight">
-                      {ftour.name}
-                    </h4>
-                    <div className="w-10 h-[1px] bg-gold-500 mb-4" />
-                    <p className="text-stone-500 text-sm mb-6 leading-relaxed line-clamp-3">
-                      {ftour.description}
-                    </p>
-                    <div className="space-y-3 mb-8 pt-6 border-t border-stone-50">
-                      <div className="flex justify-between text-xs">
-                        <span className="text-stone-400">Horaires</span>
-                        <span className="text-luxury-charcoal font-bold">
-                          {ftour.timing}
-                        </span>
-                      </div>
-                      <div className="flex justify-between text-xs">
-                        <span className="text-stone-400">Tarif</span>
-                        <span className="text-gold-600 font-bold">
-                          {ftour.price}
-                        </span>
-                      </div>
-                    </div>
-                    <Link
-                      href={`/ftour/${ftour.slug}`}
-                      className="text-[10px] uppercase tracking-[0.3em] font-bold text-gold-600 border-b border-gold-600 pb-1 hover:text-luxury-charcoal hover:border-luxury-charcoal transition-colors"
-                    >
-                      En savoir plus
-                    </Link>
+            <div className="lg:col-span-4 lg:col-start-9 lg:pt-16">
+              <p data-reveal className="text-clay">Notre adresse de cœur</p>
+              <SplitText
+                id="ronsard-title"
+                text="Palais Ronsard, une parenthèse dans la Palmeraie"
+                className="mt-4 font-display text-[clamp(2.2rem,1.4rem+2.6vw,3.6rem)] leading-[1.05] tracking-[-0.02em]"
+              />
+              <p data-reveal className="mt-6 leading-relaxed text-mist">
+                Membre Relais & Châteaux, le Palais Ronsard rend hommage aux années 30 : jardins
+                méditerranéens, oliviers centenaires et vingt-sept résidences privées, chacune ouverte sur
+                une terrasse.
+              </p>
+
+              <dl data-reveal className="mt-10 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-line pt-8">
+                {[
+                  ["Chambres et suites", "27"],
+                  ["Spa", "200 m²"],
+                  ["Distinction", "Clé Michelin 2025"],
+                  ["Collection", "Relais & Châteaux"],
+                ].map(([k, v]) => (
+                  <div key={k}>
+                    <dt className="text-sm text-mist">{k}</dt>
+                    <dd className="mt-1 font-display text-xl leading-snug">{v}</dd>
                   </div>
                 ))}
+              </dl>
+
+              <div data-reveal className="mt-10 flex flex-wrap gap-3">
+                <Link href={`/hotels/${ronsard.slug}`} className="btn btn-primary">
+                  Découvrir le palais
+                  <Icon name="arrowRight" size={18} className="btn-arrow" />
+                </Link>
+                <a href={ronsard.bookingUrl} target="_blank" rel={getRelAttributes(ronsard.bookingUrl)} className="btn btn-ghost">
+                  Réserver en direct
+                  <Icon name="arrowUpRight" size={18} />
+                  <span className="sr-only">(nouvel onglet)</span>
+                </a>
               </div>
             </div>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
 
-      {/* Introduction */}
-      <section className="py-24 bg-luxury-cream">
-        <div className="container mx-auto px-6 text-center max-w-3xl">
-          <h2 className="text-3xl md:text-4xl font-serif text-luxury-charcoal mb-8 tracking-widest uppercase">
-            La Quintessence du Luxe Marocain
-          </h2>
-          <div className="w-20 h-[1px] bg-gold-500 mx-auto mb-8" />
-          <p className="text-stone-600 leading-relaxed font-sans mb-10">
-            Marrakech ne se visite pas, elle se vit. Entre les murs ocres de la
-            médina et les jardins secrets de la Palmeraie, nous avons
-            sélectionné pour vous les établissements les plus prestigieux.
-            Chaque adresse est une promesse d&apos;évasion, de raffinement et
-            d&apos;hospitalité hors du commun.
-          </p>
-        </div>
-      </section>
-
-      {/* Hotels Grid */}
-      <section className="py-24 bg-white" id="collection">
-        <div className="container mx-auto px-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 space-y-4 md:space-y-0">
+        {/* Collection rail */}
+        <section
+          id="collection"
+          data-hscroll
+          aria-labelledby="collection-title"
+          className="scroll-mt-0 border-y border-line bg-ink-2 py-20 lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:py-16"
+        >
+          <div className={`${shell} mb-10 flex w-full flex-wrap items-end justify-between gap-6 md:mb-14 lg:mb-10`}>
             <div>
-              <span className="text-gold-600 text-[10px] uppercase tracking-[0.3em] font-bold block mb-2">
-                Portfolio
-              </span>
-              <h2 className="text-4xl font-serif text-luxury-charcoal tracking-widest uppercase">
-                Notre Collection
-              </h2>
+              <SplitText
+                id="collection-title"
+                text="La collection"
+                className="font-display text-[clamp(2.4rem,1.4rem+3.4vw,4.5rem)] leading-none tracking-[-0.025em]"
+              />
+              <p data-reveal className="mt-4 text-mist">
+                {hotels.length} palais et resorts, de la médina à la route de l&apos;Atlas.
+              </p>
             </div>
-            <Link
-              href="/hotels"
-              className="text-xs uppercase tracking-widest text-stone-500 hover:text-gold-500 flex items-center transition-colors"
-            >
-              Tout voir <ArrowRight size={14} className="ml-2" />
+            <Link href="/hotels" className="link-line inline-flex items-center gap-2 text-bone">
+              Voir toute la collection
+              <Icon name="arrowRight" size={18} />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-            {allHotels.map((hotel) => (
-              <HotelCard key={hotel.slug} hotel={hotel} />
+          <div
+            data-hscroll-track
+            className="flex snap-x snap-mandatory gap-6 overflow-x-auto px-5 pb-4 md:gap-8 md:px-10"
+          >
+            {hotels.map((hotel) => (
+              <div key={hotel.slug} className="w-[78vw] shrink-0 snap-start sm:w-[44vw] lg:w-[min(24vw,380px,calc((100svh-400px)*0.8))]">
+                <HotelCard hotel={hotel} sizes="(min-width: 1024px) 24vw, (min-width: 640px) 44vw, 78vw" />
+              </div>
             ))}
+            <Link
+              href="/hotels"
+              className="group flex w-[60vw] shrink-0 snap-start flex-col justify-between border border-line p-8 transition-colors hover:border-clay sm:w-[34vw] lg:w-[min(18vw,280px,calc((100svh-400px)*0.6))]"
+            >
+              <span className="font-display text-3xl leading-tight">Toute la collection</span>
+              <Icon name="arrowRight" size={32} className="text-clay transition-transform duration-300 group-hover:translate-x-2" />
+            </Link>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Inspiration Section */}
-      <section className="py-24 bg-luxury-charcoal text-white relative overflow-hidden">
-        <div className="container mx-auto px-6 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            <div>
-              <h2 className="text-4xl md:text-5xl font-serif mb-8 tracking-widest leading-tight">
-                VIVRE L&apos;EXPÉRIENCE <br />{" "}
-                <span className="text-gold-500 underline underline-offset-8">
-                  MARRAKCHIA
-                </span>
-              </h2>
-              <p className="text-stone-400 mb-10 leading-relaxed">
-                Plongez au cœur de nos guides exclusifs, découvrez les secrets
-                de la ville rouge à travers nos interviews et laissez-vous
-                inspirer par nos sélections saisonnières.
-              </p>
-              <div className="grid grid-cols-2 gap-6">
-                <Link
-                  href="/guides"
-                  className="p-6 border border-stone-800 hover:border-gold-500 transition-all group"
-                >
-                  <h4 className="font-serif text-lg mb-2">Guides</h4>
-                  <p className="text-xs text-stone-500 uppercase tracking-widest group-hover:text-gold-500 transition-colors">
-                    Explorer
-                  </p>
-                </Link>
-                <Link
-                  href="/articles"
-                  className="p-6 border border-stone-800 hover:border-gold-500 transition-all group"
-                >
-                  <h4 className="font-serif text-lg mb-2">Magazine</h4>
-                  <p className="text-xs text-stone-500 uppercase tracking-widest group-hover:text-gold-500 transition-colors">
-                    Lire la suite
-                  </p>
-                </Link>
-              </div>
-            </div>
-            <div className="relative aspect-square">
-              <div className="absolute inset-0 bg-stone-900 flex items-center justify-center border border-stone-800">
-                <Image
-                  src="/images/hotels/l-art-de-vivre.webp"
-                  alt="L'Art de Vivre"
-                  fill
+        {/* Tables & spas */}
+        <section className={`${shell} py-28 md:py-44`} aria-labelledby="tables-title">
+          <div className="mb-14 grid gap-6 md:mb-20 lg:grid-cols-12">
+            <SplitText
+              id="tables-title"
+              text="Tables et rituels de bien-être"
+              className="font-display text-[clamp(2.4rem,1.4rem+3.4vw,4.5rem)] leading-[1.02] tracking-[-0.025em] lg:col-span-7"
+            />
+            <p data-reveal className="max-w-[44ch] leading-relaxed text-mist lg:col-span-4 lg:col-start-9 lg:self-end">
+              Cuisine du potager, haute gastronomie marocaine, hammams et soins signatures : les adresses à
+              réserver pendant votre séjour, même si vous dormez ailleurs.
+            </p>
+          </div>
+          <IndexList items={index} />
+        </section>
+
+        {/* Ftour */}
+        {featuredFtour && (
+          <section className="border-t border-line" aria-labelledby="ftour-title">
+            <div className={`${shell} grid gap-12 py-28 md:py-40 lg:grid-cols-12 lg:gap-10`}>
+              <div className="lg:col-span-5 lg:pt-10">
+                <p data-reveal className="flex items-center gap-2 text-clay">
+                  <Icon name="moon" size={18} />
+                  Ramadan{featuredFtour.ramadanDates ? `, ${featuredFtour.ramadanDates}` : ""}
+                </p>
+                <SplitText
+                  id="ftour-title"
+                  text="Le ftour, dans les plus beaux jardins de la ville"
+                  className="mt-4 font-display text-[clamp(2.2rem,1.4rem+2.6vw,3.6rem)] leading-[1.05] tracking-[-0.02em]"
                 />
-                <span className="text-stone-700 font-serif italic text-2xl uppercase tracking-widest text-center px-10">
-                  L&apos;Art de Vivre en Images
-                </span>
+                <p data-reveal className="mt-6 leading-relaxed text-mist">
+                  {featuredFtour.description}
+                </p>
+
+                <div data-reveal className="mt-10 border-t border-line pt-8">
+                  <h3 className="font-display text-2xl">{featuredFtour.name}</h3>
+                  <dl className="mt-5 flex flex-wrap gap-x-10 gap-y-4">
+                    <div>
+                      <dt className="text-sm text-mist">Horaires</dt>
+                      <dd className="mt-1">{featuredFtour.timing}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-sm text-mist">Tarif</dt>
+                      <dd className="mt-1">{featuredFtour.price}</dd>
+                    </div>
+                  </dl>
+                  <Link href={`/ftour/${featuredFtour.slug}`} className="btn btn-primary mt-8">
+                    Voir le menu et réserver
+                    <Icon name="arrowRight" size={18} className="btn-arrow" />
+                  </Link>
+                </div>
+
+                {otherFtours.length > 0 && (
+                  <ul data-reveal className="mt-14 border-t border-line">
+                    {otherFtours.map((f) => (
+                      <li key={f.slug} className="border-b border-line">
+                        <Link href={`/ftour/${f.slug}`} className="group flex items-center justify-between gap-6 py-5">
+                          <span>
+                            <span className="block text-bone">{f.name}</span>
+                            <span className="mt-1 block text-sm text-mist">{f.price}</span>
+                          </span>
+                          <Icon name="arrowRight" size={20} className="shrink-0 text-mist transition-[transform,color] duration-300 group-hover:translate-x-1 group-hover:text-clay" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div className="lg:col-span-6 lg:col-start-7">
+                <div data-reveal-img className="relative aspect-[4/5] overflow-hidden bg-ink-2 lg:sticky lg:top-[calc(var(--nav-h)+2rem)]">
+                  <Image
+                    src={featuredFtour.image}
+                    alt={`Table du ftour, ${featuredFtour.hotel}`}
+                    fill
+                    sizes="(min-width: 1024px) 45vw, 95vw"
+                    className="object-cover"
+                  />
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
+          </section>
+        )}
 
+        {/* Magazine */}
+        <section className="border-t border-line" aria-labelledby="mag-title">
+          <div className={`${shell} grid gap-12 py-28 md:py-40 lg:grid-cols-12 lg:gap-10`}>
+            <div className="relative overflow-hidden lg:col-span-7">
+              <div data-reveal-img className="relative aspect-[5/4] overflow-hidden bg-ink-2">
+                <div data-parallax="6" className="absolute inset-[-8%_0]">
+                  <Image
+                    src="/images/hotels/l-art-de-vivre.webp"
+                    alt="Patio marocain avec bassin de zellige vert, arcades sculptées et palmier"
+                    fill
+                    sizes="(min-width: 1024px) 55vw, 95vw"
+                    className="object-cover"
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="flex flex-col justify-between gap-10 lg:col-span-4 lg:col-start-9">
+              <div>
+                <SplitText
+                  id="mag-title"
+                  text="L'art de vivre, raconté"
+                  className="font-display text-[clamp(2.2rem,1.4rem+2.6vw,3.6rem)] leading-[1.05] tracking-[-0.02em]"
+                />
+                <p data-reveal className="mt-6 leading-relaxed text-mist">
+                  Les secrets de la Palmeraie, le shopping de luxe, les rencontres avec ceux qui font
+                  l&apos;hospitalité marrakchie.
+                </p>
+              </div>
+              <ul className="border-t border-line" data-reveal-group>
+                {[
+                  { label: "Magazine", href: "/articles" },
+                  { label: "Guides", href: "/guides" },
+                  { label: "Interviews", href: "/interviews" },
+                  { label: "Galerie", href: "/galerie" },
+                ].map((l) => (
+                  <li key={l.href} className="border-b border-line">
+                    <Link href={l.href} className="group flex items-center justify-between py-5 font-display text-2xl">
+                      {l.label}
+                      <Icon name="arrowRight" size={22} className="text-mist transition-[transform,color] duration-300 group-hover:translate-x-1 group-hover:text-clay" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* Closing CTA */}
+        <section className="relative overflow-hidden" aria-labelledby="cta-title">
+          <div className="absolute inset-0">
+            <div data-parallax="8" className="absolute inset-[-10%_0]">
+              <Image
+                src="/images/hotels/palais-ronsard/restaurant-le-verger-relais-chateau.webp"
+                alt=""
+                fill
+                sizes="100vw"
+                loading="lazy"
+                className="object-cover"
+              />
+            </div>
+            <div className="absolute inset-0 bg-ink/70" />
+          </div>
+          <div className={`relative z-[var(--z-raised)] ${shell} py-32 md:py-48`}>
+            <SplitText
+              id="cta-title"
+              text="Votre séjour commence au *Palais Ronsard*"
+              className="max-w-[16ch] font-display text-[clamp(2.6rem,1.4rem+4.6vw,5.5rem)] leading-[1.02] tracking-[-0.025em]"
+            />
+            <div data-reveal className="mt-10 flex flex-wrap gap-3">
+              <a href={ronsard.bookingUrl} target="_blank" rel={getRelAttributes(ronsard.bookingUrl)} className="btn btn-primary">
+                Réserver au Palais Ronsard
+                <Icon name="arrowUpRight" size={18} />
+                <span className="sr-only">(nouvel onglet)</span>
+              </a>
+              <Link href="/contact" className="btn btn-ghost">
+                Parler à la conciergerie
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
       <Footer />
-    </main>
+    </>
   );
 }

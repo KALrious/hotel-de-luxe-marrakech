@@ -1,62 +1,74 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
+import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
+import SplitText from "@/components/SplitText";
+import MarkdownContent from "@/components/MarkdownContent";
+import { Icon } from "@/components/Icon";
 
 interface ContentDetailProps {
-    slug: string;
-    type: "articles" | "interviews" | "guides";
+  slug: string;
+  type: "articles" | "interviews" | "guides";
 }
 
+const sectionLabel: Record<ContentDetailProps["type"], string> = {
+  articles: "Magazine",
+  interviews: "Interviews",
+  guides: "Guides",
+};
+
 export default async function ContentDetail({ slug, type }: ContentDetailProps) {
-    const fullPath = path.join(process.cwd(), "content", type, `${slug}.md`);
-    if (!fs.existsSync(fullPath)) notFound();
+  const fullPath = path.join(process.cwd(), "content", type, `${slug}.md`);
+  if (!fs.existsSync(fullPath)) notFound();
 
-    const fileContents = fs.readFileSync(fullPath, "utf8");
-    const { data, content } = matter(fileContents);
+  const { data, content } = matter(fs.readFileSync(fullPath, "utf8"));
+  const date =
+    typeof data.date === "string" && /^\d{4}-\d{2}-\d{2}/.test(data.date)
+      ? new Date(data.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })
+      : data.date;
 
-    return (
-        <main className="min-h-screen">
-            <Navbar dark={true} />
+  return (
+    <>
+      <Navbar />
+      <main id="contenu">
+        <header data-hero className="pt-[calc(var(--nav-h)+3.5rem)] md:pt-[calc(var(--nav-h)+5rem)]">
+          <div className="mx-auto max-w-[1100px] px-5 md:px-10">
+            <nav aria-label="Fil d'Ariane" data-hero-in className="mb-8 text-sm text-mist">
+              <Link href={`/${type}`} className="link-line inline-flex items-center gap-2 hover:text-bone">
+                <Icon name="arrowRight" size={16} className="rotate-180" />
+                {sectionLabel[type]}
+              </Link>
+              {date && <span className="ml-4 border-l border-line pl-4">{date}</span>}
+            </nav>
+            <SplitText
+              as="h1"
+              text={data.title}
+              className="font-display text-[clamp(2.5rem,1.4rem+4.4vw,5.25rem)] leading-[1.04] tracking-[-0.025em]"
+            />
+            {data.description && (
+              <p data-hero-in className="mt-8 max-w-[60ch] text-xl leading-relaxed text-mist">
+                {data.description}
+              </p>
+            )}
+          </div>
+          {data.image && (
+            <div data-hero-media className="relative mx-auto mt-14 aspect-[16/9] max-w-[1440px] overflow-hidden md:mt-20 md:aspect-[21/9]">
+              <div data-hero-parallax className="absolute inset-[-8%_0]">
+                <Image src={data.image} alt="" fill priority sizes="100vw" className="object-cover" />
+              </div>
+            </div>
+          )}
+        </header>
 
-            <section className="pt-40 pb-20 bg-stone-50 border-b border-stone-100">
-                <div className="container mx-auto px-6 max-w-3xl text-center">
-                    <span className="text-gold-600 text-[10px] uppercase tracking-[0.4em] mb-4 block">
-                        {data.date || type}
-                    </span>
-                    <h1 className="text-3xl md:text-5xl font-serif tracking-widest uppercase mb-8 text-luxury-charcoal">
-                        {data.title}
-                    </h1>
-                    <p className="text-stone-500 font-sans italic text-lg leading-relaxed">
-                        {data.description}
-                    </p>
-                </div>
-            </section>
-
-            <section className="py-24 bg-white">
-                <div className="container mx-auto px-6 max-w-3xl">
-                    <div className="text-gray-800 prose prose-stone prose-lg max-w-none 
-            prose-headings:font-serif prose-headings:font-normal prose-headings:tracking-widest prose-headings:uppercase
-            prose-p:font-sans prose-p:text-stone-600 prose-p:leading-relaxed
-            prose-strong:text-luxury-charcoal prose-strong:font-bold
-            prose-a:text-gold-600 prose-a:no-underline hover:prose-a:underline">
-                        <ReactMarkdown
-                            remarkPlugins={[remarkGfm]}
-                            components={{
-                                h1: ({ children }) => <h2>{children}</h2>,
-                            }}
-                        >
-                            {content}
-                        </ReactMarkdown>
-                    </div>
-                </div>
-            </section>
-
-            <Footer />
-        </main>
-    );
+        <article className="mx-auto max-w-[1100px] px-5 py-20 md:px-10 md:py-28">
+          <MarkdownContent content={content} className="mx-auto" />
+        </article>
+      </main>
+      <Footer />
+    </>
+  );
 }

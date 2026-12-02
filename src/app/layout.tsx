@@ -1,16 +1,24 @@
-import type { Metadata } from "next";
-import { Playfair_Display, Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Gloock, Hanken_Grotesk } from "next/font/google";
+import MotionProvider from "@/components/motion/MotionProvider";
 import "./globals.css";
 
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
+const gloock = Gloock({
+  variable: "--font-gloock",
+  weight: "400",
   subsets: ["latin"],
+  display: "swap",
 });
 
-const inter = Inter({
-  variable: "--font-inter",
+const hanken = Hanken_Grotesk({
+  variable: "--font-hanken",
   subsets: ["latin"],
+  display: "swap",
 });
+
+// Runs before paint: enables motion-only pre-hiding of the hero, with a safety
+// timeout so the hero can never stay hidden if scripts fail.
+const motionBootstrap = `(function(){try{var d=document.documentElement;if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion');setTimeout(function(){d.classList.add('motion-ready')},2500)}}catch(e){}})();`;
 
 export const metadata: Metadata = {
   title: "Hôtel de Luxe Marrakech - Le Guide d'Exception",
@@ -67,17 +75,31 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: "#0f1a17",
+  colorScheme: "dark",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" className="scroll-smooth">
+    <html lang="fr" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: motionBootstrap }} />
+      </head>
       <body
-        className={`${playfair.variable} ${inter.variable} font-sans antialiased bg-stone-50 text-stone-900`}
+        className={`${gloock.variable} ${hanken.variable} font-sans antialiased bg-ink text-bone`}
       >
-        {children}
+        <a
+          href="#contenu"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[var(--z-skip)] focus:bg-clay focus:px-4 focus:py-3 focus:text-ink"
+        >
+          Aller au contenu
+        </a>
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );

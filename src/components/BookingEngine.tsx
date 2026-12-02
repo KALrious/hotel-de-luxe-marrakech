@@ -1,74 +1,100 @@
 "use client";
 
-import { Calendar, Users, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useId, useState } from "react";
+import { Icon } from "@/components/Icon";
 
-export default function BookingEngine() {
-    const router = useRouter();
-    const [dates, setDates] = useState({ checkIn: "", checkOut: "" });
+const today = () => new Date().toISOString().slice(0, 10);
 
-    const handleSearch = (e: React.FormEvent) => {
-        e.preventDefault();
-        router.push("/reservation");
-    };
+export default function BookingEngine({ className = "" }: { className?: string }) {
+  const router = useRouter();
+  const id = useId();
+  const [checkIn, setCheckIn] = useState("");
+  const [checkOut, setCheckOut] = useState("");
+  const [guests, setGuests] = useState("2");
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
 
-    return (
-        <div className="w-full max-w-5xl mx-auto glass p-2 md:p-4 shadow-2xl animate-fade-in-up">
-            <form onSubmit={handleSearch} className="flex flex-col md:flex-row items-center gap-2 md:gap-4">
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (checkIn && checkOut && checkOut <= checkIn) {
+      setError("La date de départ doit suivre la date d'arrivée.");
+      return;
+    }
+    setError("");
+    setPending(true);
+    const params = new URLSearchParams();
+    if (checkIn) params.set("arrivee", checkIn);
+    if (checkOut) params.set("depart", checkOut);
+    params.set("voyageurs", guests);
+    router.push(`/reservation?${params.toString()}`);
+  };
 
-                {/* Destination / Hotel (Static for now) */}
-                <div className="flex-1 w-full bg-white/50 p-4 flex items-center space-x-4">
-                    <Search size={20} className="text-gold-600 shrink-0" />
-                    <div className="flex flex-col">
-                        <span className="text-[10px] uppercase tracking-widest text-stone-500 font-bold">Destination</span>
-                        <input
-                            type="text"
-                            placeholder="Marrakech, Maroc"
-                            className="bg-transparent outline-none text-sm text-luxury-charcoal font-serif placeholder:text-stone-400"
-                            readOnly
-                        />
-                    </div>
-                </div>
+  const label = "mb-2 block text-sm text-mist";
 
-                {/* Dates */}
-                <div className="flex-1 w-full bg-white/50 p-4 flex items-center space-x-4">
-                    <Calendar size={20} className="text-gold-600 shrink-0" />
-                    <div className="flex flex-col w-full">
-                        <span className="text-[10px] uppercase tracking-widest text-stone-500 font-bold">Séjour</span>
-                        <div className="flex items-center space-x-2">
-                            <input
-                                type="date"
-                                className="bg-transparent outline-none text-xs text-luxury-charcoal font-sans w-full cursor-pointer"
-                                onChange={(e) => setDates({ ...dates, checkIn: e.target.value })}
-                            />
-                        </div>
-                    </div>
-                </div>
-
-                {/* Guests */}
-                <div className="flex-1 w-full bg-white/50 p-4 flex items-center space-x-4">
-                    <Users size={20} className="text-gold-600 shrink-0" />
-                    <div className="flex flex-col">
-                        <span className="text-[10px] uppercase tracking-widest text-stone-500 font-bold">Voyageurs</span>
-                        <select className="bg-transparent outline-none text-sm text-luxury-charcoal font-serif cursor-pointer">
-                            <option>2 Adultes, 0 Enfant</option>
-                            <option>1 Adulte</option>
-                            <option>2 Adultes, 1 Enfant</option>
-                            <option>Suite Familiale</option>
-                        </select>
-                    </div>
-                </div>
-
-                {/* Submit */}
-                <button
-                    type="submit"
-                    className="w-full md:w-auto px-12 py-5 bg-luxury-charcoal text-white uppercase tracking-[0.3em] text-xs font-bold hover:bg-gold-600 transition-all duration-300"
-                >
-                    Rechercher
-                </button>
-
-            </form>
-        </div>
-    );
+  return (
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      aria-describedby={error ? `${id}-err` : undefined}
+      className={`grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] ${className}`}
+    >
+      <div className="bg-ink/90 p-4">
+        <label htmlFor={`${id}-in`} className={label}>
+          Arrivée
+        </label>
+        <input
+          id={`${id}-in`}
+          type="date"
+          min={today()}
+          value={checkIn}
+          onChange={(e) => setCheckIn(e.target.value)}
+          className="field !min-h-0 !border-0 !bg-transparent !p-0"
+        />
+      </div>
+      <div className="bg-ink/90 p-4">
+        <label htmlFor={`${id}-out`} className={label}>
+          Départ
+        </label>
+        <input
+          id={`${id}-out`}
+          type="date"
+          min={checkIn || today()}
+          value={checkOut}
+          onChange={(e) => setCheckOut(e.target.value)}
+          aria-invalid={error ? true : undefined}
+          className="field !min-h-0 !border-0 !bg-transparent !p-0"
+        />
+      </div>
+      <div className="bg-ink/90 p-4 sm:col-span-2 lg:col-span-1">
+        <label htmlFor={`${id}-g`} className={label}>
+          Voyageurs
+        </label>
+        <select
+          id={`${id}-g`}
+          value={guests}
+          onChange={(e) => setGuests(e.target.value)}
+          className="field !min-h-0 !border-0 !bg-transparent !p-0"
+        >
+          <option value="1">1 adulte</option>
+          <option value="2">2 adultes</option>
+          <option value="3">2 adultes, 1 enfant</option>
+          <option value="4">Famille, 4 personnes</option>
+        </select>
+      </div>
+      <button
+        type="submit"
+        disabled={pending}
+        className="btn btn-primary !min-h-[64px] sm:col-span-2 lg:col-span-1 lg:px-8"
+      >
+        {pending ? "Recherche…" : "Voir les disponibilités"}
+        <Icon name="arrowRight" size={18} className="btn-arrow" />
+      </button>
+      {error && (
+        <p id={`${id}-err`} role="alert" className="bg-ink px-4 py-3 text-sm text-[oklch(0.78_0.13_30)] sm:col-span-2 lg:col-span-4">
+          {error}
+        </p>
+      )}
+    </form>
+  );
 }

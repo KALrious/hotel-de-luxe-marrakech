@@ -1,67 +1,67 @@
-import React from 'react';
-import { Star, MapPin } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import SplitText from "@/components/SplitText";
+import { Stars } from "@/components/HotelCard";
+import { Icon } from "@/components/Icon";
 
 interface HeroDetailProps {
-    title: string;
-    subtitle?: string;
-    image: string;
-    stars?: number;
-    location?: string;
-    category?: string;
-    height?: string; // e.g. "h-[70vh]" or "h-[60vh]"
+  title: string;
+  subtitle?: string;
+  image: string;
+  stars?: number;
+  location?: string;
+  category?: string;
+  parent: { label: string; href: string };
 }
 
-export default function HeroDetail({
-    title,
-    subtitle,
-    image,
-    stars,
-    location,
-    category,
-    height = "h-[70vh]"
-}: HeroDetailProps) {
-    return (
-        <section className={`relative ${height} flex items-end overflow-hidden`}>
-            <div
-                className="absolute inset-0 bg-cover bg-center"
-                style={{ backgroundImage: `url(${image || '/images/placeholder-hotel.jpg'})` }}
-            >
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/40" />
-            </div>
+/** Detail page opener: full-bleed photograph, title set low on the frame. */
+export default function HeroDetail({ title, subtitle, image, stars, location, category, parent }: HeroDetailProps) {
+  return (
+    <section data-hero className="relative flex min-h-[88svh] items-end overflow-hidden">
+      <div data-hero-media className="absolute inset-0 bg-ink-2">
+        <div data-hero-parallax className="absolute inset-[-6%_0]">
+          {image && (
+            <Image src={image} alt="" fill priority sizes="100vw" className="object-cover" />
+          )}
+        </div>
+        <div className="absolute inset-0 bg-[linear-gradient(to_top,oklch(0.165_0.018_168)_0%,oklch(0.165_0.018_168/0.55)_38%,oklch(0.165_0.018_168/0.1)_70%,oklch(0.165_0.018_168/0.45)_100%)]" />
+      </div>
 
-            <div className="relative z-10 container mx-auto px-6 pb-20">
-                {stars !== undefined && (
-                    <div className="flex items-center space-x-1 mb-4">
-                        {[...Array(stars)].map((_, i) => (
-                            <Star key={i} size={16} className="fill-gold-500 text-gold-500" />
-                        ))}
-                    </div>
-                )}
+      <div className="relative z-[var(--z-raised)] mx-auto w-full max-w-[1440px] px-5 pb-14 md:px-10 md:pb-20">
+        <nav aria-label="Fil d'Ariane" data-hero-in className="mb-6 text-sm text-mist">
+          <ol className="flex flex-wrap items-center gap-2">
+            <li>
+              <Link href="/" className="link-line hover:text-bone">
+                Accueil
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li>
+              <Link href={parent.href} className="link-line hover:text-bone">
+                {parent.label}
+              </Link>
+            </li>
+          </ol>
+        </nav>
 
-                {category && !stars && (
-                    <span className="text-gold-500 text-xs uppercase tracking-[0.4em] mb-4 block font-bold">
-                        {category}
-                    </span>
-                )}
+        <SplitText
+          as="h1"
+          text={title}
+          className="max-w-[16ch] font-display text-[clamp(2.6rem,1.4rem+5vw,6rem)] leading-[1.02] tracking-[-0.025em]"
+        />
 
-                <h1 className="text-4xl md:text-7xl font-serif text-white tracking-widest uppercase mb-6">
-                    {title}
-                </h1>
-
-                {subtitle && <p className="text-stone-300 font-sans italic mb-4">{subtitle}</p>}
-
-                {(location || category) && (stars !== undefined) && (
-                    <div className="flex flex-wrap gap-6 text-white/80 text-sm uppercase tracking-widest items-center">
-                        {location && (
-                            <span className="flex items-center">
-                                <MapPin size={16} className="mr-2 text-gold-500" /> {location}
-                            </span>
-                        )}
-                        {location && category && <span className="text-gold-500">|</span>}
-                        {category && <span className="italic">{category}</span>}
-                    </div>
-                )}
-            </div>
-        </section>
-    );
+        <div data-hero-in className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 text-mist">
+          {stars ? <Stars count={stars} size={14} /> : null}
+          {subtitle && <span className="text-bone">{subtitle}</span>}
+          {location && (
+            <span className="flex items-center gap-2">
+              <Icon name="mapPoint" size={18} />
+              {location}
+            </span>
+          )}
+          {category && <span>{category}</span>}
+        </div>
+      </div>
+    </section>
+  );
 }

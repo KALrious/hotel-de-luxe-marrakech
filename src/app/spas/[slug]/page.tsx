@@ -1,85 +1,63 @@
 import { getSpaBySlug, getSpas } from "@/lib/markdown";
 import { notFound } from "next/navigation";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 import HeroDetail from "@/components/HeroDetail";
-import MarkdownContent from "@/components/MarkdownContent";
 import InfoSidebar from "@/components/InfoSidebar";
-import { Sparkles as SparklesIcon, MapPin as MapPinIcon } from "lucide-react";
-import { Metadata } from 'next';
+import DetailLayout from "@/components/DetailLayout";
+import { Metadata } from "next";
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-    const { slug } = await params;
-    const spa = getSpaBySlug(slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const spa = getSpaBySlug(slug);
 
-    if (!spa) return {};
+  if (!spa) return {};
 
-    return {
-        title: `${spa.name} | Spa & Bien-être Marrakech`,
-        description: spa.description,
-        alternates: {
-            canonical: `/spas/${slug}`,
-        },
-    };
+  return {
+    title: `${spa.name} | Spa & Bien-être Marrakech`,
+    description: spa.description,
+    alternates: {
+      canonical: `/spas/${slug}`,
+    },
+  };
 }
 
 export async function generateStaticParams() {
-    const spas = getSpas();
-    return spas.map((spa) => ({
-        slug: spa.slug,
-    }));
+  return getSpas().map((spa) => ({ slug: spa.slug }));
 }
 
-export default async function SpaDetailPage({ params }: { params: { slug: string } }) {
-    const { slug } = await params;
-    const spa = getSpaBySlug(slug);
+export default async function SpaDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const spa = getSpaBySlug(slug);
+  if (!spa) notFound();
 
-    if (!spa) notFound();
+  const others = getSpas()
+    .filter((s) => s.slug !== slug)
+    .map((s) => ({ href: `/spas/${s.slug}`, title: s.name, meta: s.hotel, image: s.image }));
 
-    const sidebarItems = [
-        {
-            icon: <SparklesIcon size={16} />,
-            label: "Expérience Signature"
-        },
-        {
-            icon: <MapPinIcon size={16} />,
-            label: spa.hotel
-        }
-    ];
-
-    return (
-        <main className="min-h-screen">
-            <Navbar />
-
-            <HeroDetail
-                title={spa.name}
-                subtitle={spa.hotel}
-                image={spa.image}
-                category="Bien-être & Spa"
-                height="h-[60vh]"
-            />
-
-            <section className="py-24 bg-white">
-                <div className="container mx-auto px-6">
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-20">
-                        <div className="lg:col-span-2">
-                            <MarkdownContent content={spa.content} />
-                        </div>
-
-                        <div className="lg:col-span-1">
-                            <InfoSidebar
-                                title="Réservation"
-                                items={sidebarItems}
-                                bookingUrl={spa.bookingUrl}
-                                bookingLabel="Prendre rendez-vous"
-                                showHelpCard={false}
-                            />
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <Footer />
-        </main>
-    );
+  return (
+    <DetailLayout
+      hero={
+        <HeroDetail
+          title={spa.name}
+          subtitle={spa.hotel}
+          image={spa.image}
+          category="Spa et bien-être"
+          parent={{ label: "Spas", href: "/spas" }}
+        />
+      }
+      content={spa.content}
+      sidebar={
+        <InfoSidebar
+          title="Le rituel"
+          items={[
+            ...(spa.highlights ?? []).map((label) => ({ icon: "leaf" as const, label })),
+            { icon: "building" as const, label: spa.hotel },
+          ]}
+          bookingUrl={spa.bookingUrl}
+          bookingLabel="Prendre rendez-vous"
+          showHelpCard={false}
+        />
+      }
+      suggestions={{ title: "Autres spas", items: others, all: { label: "Tous les spas", href: "/spas" } }}
+    />
+  );
 }

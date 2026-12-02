@@ -1,55 +1,78 @@
+import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { Metadata } from 'next';
+import PageHeader from "@/components/PageHeader";
+import SplitText from "@/components/SplitText";
+import { Icon } from "@/components/Icon";
+import { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: "Notre Histoire | L'Héritage du Palais Ronsard Marrakech",
-    description: "Découvrez l'histoire de notre guide et l'engagement du Palais Ronsard pour faire rayonner l'excellence marocaine.",
-    alternates: {
-        canonical: '/histoire',
-    },
+  title: "Notre Histoire | L'Héritage du Palais Ronsard Marrakech",
+  description:
+    "Découvrez l'histoire de notre guide et l'engagement du Palais Ronsard pour faire rayonner l'excellence marocaine.",
+  alternates: {
+    canonical: "/histoire",
+  },
 };
 
 export default function HistoirePage() {
-    return (
-        <main className="min-h-screen">
-            <Navbar dark={true} />
+  return (
+    <>
+      <Navbar />
+      <main id="contenu">
+        <PageHeader
+          title="Notre histoire"
+          intro="Un guide né d'une passion pour Marrakech, cette oasis de lumière au pied de l'Atlas."
+          crumb={{ label: "Notre histoire" }}
+          image={{
+            src: "/images/articles/palmerais.webp",
+            alt: "Palmiers de la Palmeraie de Marrakech",
+          }}
+        />
 
-            <section className="pt-40 pb-20 bg-luxury-cream">
-                <div className="container mx-auto px-6 max-w-4xl text-center">
-                    <span className="text-gold-600 text-[10px] uppercase tracking-[0.4em] mb-4 block">Manifeste</span>
-                    <h1 className="text-4xl md:text-6xl font-serif text-luxury-charcoal tracking-widest uppercase mb-12">
-                        Notre Histoire
-                    </h1>
-                    <div className="w-20 h-[1px] bg-gold-500 mx-auto mb-12" />
+        <section className="mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-36">
+          <div className="grid gap-12 lg:grid-cols-12">
+            <SplitText
+              as="p"
+              scrub
+              text="Dans un monde où le luxe devient souvent standardisé, nous croyons au caractère, à l'âme et à l'histoire."
+              className="font-display text-[clamp(1.9rem,1rem+3vw,3.6rem)] leading-[1.12] tracking-[-0.02em] lg:col-span-9"
+            />
+            <div className="space-y-6 text-lg leading-relaxed text-mist lg:col-span-6 lg:col-start-7" data-reveal>
+              <p>
+                « Hôtel de Luxe Marrakech » est né d&apos;une passion inconditionnelle pour la Ville Rouge. Notre
+                mission : devenir le guide de référence de l&apos;hospitalité d&apos;exception à Marrakech.
+              </p>
+              <p>
+                C&apos;est pourquoi le <strong className="font-semibold text-bone">Palais Ronsard</strong> est au
+                cœur de notre sélection. Cet établissement Relais & Châteaux incarne ce que nous aimons : une
+                élégance discrète, un service sur-mesure et un respect profond de l&apos;art de vivre.
+              </p>
+              <p>
+                Que vous cherchiez le faste d&apos;un palace séculaire ou l&apos;intimité d&apos;un riad
+                confidentiel en médina, chaque adresse de notre collection a été retenue pour sa capacité à créer
+                des souvenirs durables.
+              </p>
+            </div>
+          </div>
+        </section>
 
-                    <div className="prose prose-stone mx-auto text-left prose-lg font-sans text-stone-600 italic leading-loose">
-                        <p className="mb-8">
-                            "Hôtel de Luxe Marrakech" est né d'une passion inconditionnelle pour Marrakech, cette oasis de lumière et de contrastes située au pied de l'Atlas. Notre mission est simple : devenir le guide ultime de l'hospitalité d'exception dans la Ville Rouge.
-                        </p>
-                        <p className="mb-8">
-                            Dans un monde où le luxe devient souvent standardisé, nous croyons au caractère, à l'âme et à l'histoire. C'est pourquoi nous avons placé le **Palais Ronsard** au cœur de notre sélection. Cet établissement Relais & Châteaux incarne pour nous la perfection : une élégance discrète, un service sur-mesure et un respect profond de l'art de vivre.
-                        </p>
-                        <p>
-                            Que vous cherchiez le faste d'un palace séculaire ou l'intimité d'un riad confidentiel en médina, chaque adresse de notre collection a été choisie pour sa capacité à créer des souvenirs impérissables. Nous ne référençons pas seulement des hôtels ; nous sélectionnons des expériences sensorielles.
-                        </p>
-                    </div>
-                </div>
-            </section>
-
-            {/* Signature Section */}
-            <section className="py-24 bg-white">
-                <div className="container mx-auto px-6 text-center">
-                    <div className="max-w-md mx-auto">
-                        <blockquote className="text-2xl font-serif italic text-luxury-charcoal mb-8">
-                            "L'excellence est un art que l'on ne finit jamais d'apprendre."
-                        </blockquote>
-                        <p className="text-xs uppercase tracking-[0.3em] font-bold text-gold-600">L'équipe Hôtel de Luxe Marrakech</p>
-                    </div>
-                </div>
-            </section>
-
-            <Footer />
-        </main>
-    );
+        <section className="border-t border-line">
+          <div className="mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-32">
+            <blockquote className="max-w-[24ch] font-display text-[clamp(2rem,1.3rem+2.4vw,3.4rem)] leading-[1.1] tracking-[-0.02em]" data-reveal>
+              « L&apos;excellence est un art que l&apos;on ne finit jamais d&apos;apprendre. »
+            </blockquote>
+            <p className="mt-6 text-mist" data-reveal>
+              L&apos;équipe Hôtel de Luxe Marrakech
+            </p>
+            <Link href="/hotels" className="btn btn-primary mt-12" data-reveal>
+              Découvrir la collection
+              <Icon name="arrowRight" size={18} className="btn-arrow" />
+            </Link>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
 }

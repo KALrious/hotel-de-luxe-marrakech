@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "awwwards-sites": {
+      "commit": "5654dc5038302e659743355dab0aeb19e3a100dc",
+      "computedHash": "ca66fe3db3a3dbb8a1c677baa3dd8bab06f217eedfa44e1ea3152822dcdfc6e9",
+      "skillPath": "awwwards-sites/SKILL.md",
+      "source": "getedgehq/skills",
+      "sourceType": "github"
+    },
+    "design-taste": {
+      "commit": "3218793173ba67d88840296a45b0aec189d0a224",
+      "computedHash": "b4e39b56cd011296772862c5fd709d1c77702447398796c784920455c5509894",
+      "skillPath": "SKILL.md",
+      "source": "h3nryprod01/design-taste",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

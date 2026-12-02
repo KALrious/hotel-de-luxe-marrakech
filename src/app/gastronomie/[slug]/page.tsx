@@ -1,85 +1,65 @@
 import { getRestaurantBySlug, getRestaurants } from "@/lib/markdown";
 import { notFound } from "next/navigation";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 import HeroDetail from "@/components/HeroDetail";
-import MarkdownContent from "@/components/MarkdownContent";
 import InfoSidebar from "@/components/InfoSidebar";
-import { Utensils, User } from "lucide-react";
-import { Metadata } from 'next';
+import DetailLayout from "@/components/DetailLayout";
+import { Metadata } from "next";
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-    const { slug } = await params;
-    const rest = getRestaurantBySlug(slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const rest = getRestaurantBySlug(slug);
 
-    if (!rest) return {};
+  if (!rest) return {};
 
-    return {
-        title: `${rest.name} | Gastronomie Marrakech`,
-        description: rest.description,
-        alternates: {
-            canonical: `/gastronomie/${slug}`,
-        },
-    };
+  return {
+    title: `${rest.name} | Gastronomie Marrakech`,
+    description: rest.description,
+    alternates: {
+      canonical: `/gastronomie/${slug}`,
+    },
+  };
 }
 
 export async function generateStaticParams() {
-    const restaurants = getRestaurants();
-    return restaurants.map((rest) => ({
-        slug: rest.slug,
-    }));
+  return getRestaurants().map((rest) => ({ slug: rest.slug }));
 }
 
-export default async function RestaurantDetailPage({ params }: { params: { slug: string } }) {
-    const { slug } = await params;
-    const rest = getRestaurantBySlug(slug);
+export default async function RestaurantDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const rest = getRestaurantBySlug(slug);
+  if (!rest) notFound();
 
-    if (!rest) notFound();
+  const others = getRestaurants()
+    .filter((r) => r.slug !== slug)
+    .slice(0, 3)
+    .map((r) => ({ href: `/gastronomie/${r.slug}`, title: r.name, meta: r.hotel, image: r.image }));
 
-    const sidebarItems = [
-        {
-            icon: <Utensils size={16} />,
-            label: rest.cuisine
-        },
-        {
-            icon: <User size={16} />,
-            label: `Chef: ${rest.chef}`
-        }
-    ];
-
-    return (
-        <main className="min-h-screen">
-            <Navbar />
-
-            <HeroDetail
-                title={rest.name}
-                subtitle={rest.hotel}
-                image={rest.image}
-                category="Gastronomie"
-                height="h-[60vh]"
-            />
-
-            <section className="py-24 bg-white">
-                <div className="container mx-auto px-6">
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-20">
-                        <div className="lg:col-span-2">
-                            <MarkdownContent content={rest.content} />
-                        </div>
-
-                        <div className="lg:col-span-1">
-                            <InfoSidebar
-                                title="Réservation"
-                                items={sidebarItems}
-                                bookingUrl={rest.bookingUrl}
-                                bookingLabel="Réserver une table"
-                                showHelpCard={false}
-                            />
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <Footer />
-        </main>
-    );
+  return (
+    <DetailLayout
+      hero={
+        <HeroDetail
+          title={rest.name}
+          subtitle={rest.hotel}
+          image={rest.image}
+          category={rest.cuisine}
+          parent={{ label: "Gastronomie", href: "/gastronomie" }}
+        />
+      }
+      content={rest.content}
+      sidebar={
+        <InfoSidebar
+          title="La table"
+          items={[
+            { icon: "dish", label: rest.cuisine },
+            { icon: "chef", label: `Chef : ${rest.chef}` },
+            { icon: "building", label: rest.hotel },
+          ]}
+          bookingUrl={rest.bookingUrl}
+          bookingLabel="Réserver une table"
+          showHelpCard={false}
+        />
+      }
+      suggestions={{ title: "D'autres tables", items: others, all: { label: "Toutes les tables", href: "/gastronomie" } }}
+    />
+  );
 }
